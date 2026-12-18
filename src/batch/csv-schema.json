@@ -1,14 +1,14 @@
 {
-  "$comment": "CSV-Spalten für den Batch-Modus (nur Heightmap). Abgeleitet aus url-params.json von manticorp/unrealheightmap. Maßgeblich bleibt die url-params.json im Repo: Abweichungen dort gewinnen und müssen hier nachgezogen werden.",
-  "version": "1.0.0",
+  "$comment": "CSV-Spalten für den Batch-Modus (nur Heightmap). Maßgeblich für Parameter, Grenzen, Enums und Standardwerte sind SETTINGS (src/url-state.ts) und PARAM_META (src/url-params-meta.ts), aus denen url-params.json generiert wird. Dieses Schema verengt nur für den Batch; tests/batch-schema.test.ts prüft es gegen beide. Standardwerte stehen in der URL-Schreibweise (z. B. norm=smart). Gelesen wird es über src/batch/schema.ts.",
+  "version": "0.1.0",
   "csv": {
     "encoding": "UTF-8 (mit oder ohne BOM)",
-    "delimiter": "auto: ';' oder ','",
-    "decimalSeparator": "'.'; bei Trennzeichen ';' ist auch ',' erlaubt",
+    "delimiter": "auto: ';' oder ',' (aus der Kopfzeile)",
+    "decimalSeparator": "'.'; bei Trennzeichen ';' ist in Zahlenspalten auch ',' erlaubt",
     "header": true,
     "emptyCell": "Standardwert verwenden",
-    "unknownColumns": "Warnung, Zeile wird trotzdem verarbeitet",
-    "commentLines": "Zeilen, die mit '#' beginnen, werden übersprungen"
+    "unknownColumns": "Warnung, Werte werden nicht übernommen, Zeile wird trotzdem verarbeitet",
+    "commentLines": "Zeilen, die mit '#' beginnen, und leere Zeilen werden übersprungen"
   },
   "columns": [
     {
@@ -16,39 +16,68 @@
       "urlParam": null,
       "type": "string",
       "required": true,
-      "description": "Dateiname ohne Endung. Unzulässige Zeichen werden durch '_' ersetzt. Endung kommt aus 'fmt'. Doppelte Namen sind ein Validierungsfehler."
+      "description": "Dateiname ohne Endung. Zeichen außerhalb von A-Z a-z 0-9 _ - werden durch '_' ersetzt. Endung kommt aus 'fmt'. Doppelte Namen (ohne Beachtung der Groß-/Kleinschreibung) sind ein Fehler."
     },
-    { "column": "lat", "urlParam": "lat", "type": "number", "required": true, "min": -90, "max": 90, "description": "Breite des Mittelpunkts in Grad" },
-    { "column": "lng", "urlParam": "lng", "type": "number", "required": true, "min": -180, "max": 180, "description": "Länge des Mittelpunkts in Grad" },
-    { "column": "oz", "urlParam": "oz", "type": "integer", "required": true, "min": 0, "max": 18, "description": "Zoomstufe des Exports; Maximum hängt von 'dem' ab" },
+    { "column": "lat", "urlParam": "lat", "type": "number", "required": true, "min": -90, "max": 90, "description": "Breite des Mittelpunkts in Grad (wird wie im Editor auf 5 Nachkommastellen gerundet)" },
+    { "column": "lng", "urlParam": "lng", "type": "number", "required": true, "min": -180, "max": 180, "description": "Länge des Mittelpunkts in Grad (wird wie im Editor auf 5 Nachkommastellen gerundet)" },
+    {
+      "column": "oz", "urlParam": "oz", "type": "integer", "required": true, "min": 1, "max": 18,
+      "maxBySource": { "aws": 15, "mapterhorn": 18, "etopo": 12, "landsea": 18 },
+      "description": "Zoomstufe des Exports (1 bis 18); höchstens aws 15, mapterhorn 18, etopo 12, landsea 18"
+    },
     { "column": "w", "urlParam": "w", "type": "integer", "required": true, "min": 1, "max": 8129, "description": "Breite in Pixeln" },
-    { "column": "h", "urlParam": "h", "type": "integer", "required": true, "min": 1, "max": 8129, "description": "Höhe in Pixeln" },
-    { "column": "dem", "urlParam": "dem", "type": "enum", "default": "aws", "values": ["aws", "mapterhorn", "etopo", "landsea"], "description": "Höhenquelle. 'upload' und Planetendaten sind im Batch nicht vorgesehen. Werte gegen url-params.json prüfen." },
-    { "column": "fmt", "urlParam": "fmt", "type": "enum", "default": "png16", "values": "aus url-params.json übernehmen (PNG 16 Bit, EXR 16/32 Bit, GeoTIFF)", "description": "Dateiformat der Heightmap" },
-    { "column": "norm", "urlParam": "norm", "type": "enum", "default": "smart", "values": ["off", "regular", "smart"], "description": "Normalisierung" },
-    { "column": "nfrom", "urlParam": "nfrom", "type": "number", "default": null, "description": "Manuelle Minimalhöhe in Metern (optional)" },
-    { "column": "nto", "urlParam": "nto", "type": "number", "default": null, "description": "Manuelle Maximalhöhe in Metern (optional), muss größer als nfrom sein" },
-    { "column": "rot", "urlParam": "rot", "type": "number", "default": 0, "min": -180, "max": 360, "description": "Drehung um den Mittelpunkt in Grad" },
-    { "column": "shape", "urlParam": "shape", "type": "string", "default": "", "description": "Eigene Umrisse als Koordinatenliste im Format der App (optional)" },
-    { "column": "water", "urlParam": "water", "type": "number", "default": 0, "description": "Wasserstand in Metern" },
-    { "column": "flat", "urlParam": "flat", "type": "boolean", "default": 0, "description": "Wasser einebnen (0/1)" },
-    { "column": "sea", "urlParam": "sea", "type": "number", "default": 0, "description": "Simulierte Meeresspiegeländerung in Metern" },
-    { "column": "tiles", "urlParam": "tiles", "type": "enum", "default": "off", "values": ["off", "dimensions", "count"], "description": "Aufteilung in Kacheln" },
-    { "column": "tw", "urlParam": "tw", "type": "integer", "default": 1024, "description": "Kachelbreite bei tiles=dimensions" },
-    { "column": "th", "urlParam": "th", "type": "integer", "default": 1024, "description": "Kachelhöhe bei tiles=dimensions" },
-    { "column": "tx", "urlParam": "tx", "type": "integer", "default": 1, "min": 1, "max": 64, "description": "Spalten bei tiles=count" },
-    { "column": "ty", "urlParam": "ty", "type": "integer", "default": 1, "min": 1, "max": 64, "description": "Zeilen bei tiles=count" },
-    { "column": "pad", "urlParam": "pad", "type": "boolean", "default": 0, "description": "Kantenpolsterung der Kacheln (0/1)" },
-    { "column": "ue", "urlParam": "ue", "type": "boolean", "default": 0, "description": "Unreal-Namensschema für Kacheln (0/1)" }
+    { "column": "h", "urlParam": "h", "type": "integer", "required": true, "min": 1, "max": 8129, "description": "Höhe in Pixeln (nahe den Polen kürzt die App die Höhe)" },
+    { "column": "dem", "urlParam": "dem", "type": "enum", "default": "aws", "values": ["aws", "mapterhorn", "etopo", "landsea"], "description": "Höhenquelle. 'upload' und Planetendaten sind im Batch nicht vorgesehen." },
+    {
+      "column": "fmt", "urlParam": "fmt", "type": "enum", "default": "png16", "values": ["png16", "exr16", "exr32", "geotiff"],
+      "extensions": { "png16": "png", "exr16": "exr", "exr32": "exr", "geotiff": "tif" },
+      "description": "Dateiformat: PNG 16 Bit, EXR 16 Bit, EXR 32 Bit, GeoTIFF 32 Bit float in Metern"
+    },
+    { "column": "norm", "urlParam": "norm", "type": "enum", "default": "smart", "values": ["off", "regular", "smart"], "description": "Normalisierung (bei GeoTIFF ohne Wirkung)" },
+    { "column": "nfrom", "urlParam": "nfrom", "type": "number", "default": "", "description": "Manuelle Minimalhöhe in Metern (optional, bei GeoTIFF ohne Wirkung)" },
+    { "column": "nto", "urlParam": "nto", "type": "number", "default": "", "description": "Manuelle Maximalhöhe in Metern (optional), muss größer als nfrom sein" },
+    { "column": "rot", "urlParam": "rot", "type": "number", "default": "0", "min": -180, "max": 360, "description": "Drehung um den Mittelpunkt in Grad (im Uhrzeigersinn)" },
+    { "column": "shape", "urlParam": "shape", "type": "string", "default": "", "description": "Eigener Umriss als \"lat,lng;lat,lng;...\" mit mindestens 3 Punkten (Punkt als Dezimaltrennzeichen). Enthält beide Trennzeichen und muss in der CSV in Anführungszeichen stehen." },
+    { "column": "water", "urlParam": "water", "type": "number", "default": "0", "description": "Wasserstand in Metern" },
+    { "column": "flat", "urlParam": "flat", "type": "boolean", "default": "0", "description": "Alles unter dem Wasserstand einebnen (0/1)" },
+    { "column": "sea", "urlParam": "sea", "type": "number", "default": "0", "description": "Simulierte Meeresspiegeländerung in Metern" },
+    { "column": "tiles", "urlParam": "tiles", "type": "enum", "default": "off", "values": ["off", "dimensions", "count"], "description": "Aufteilung in Kacheln: off = eine Datei, dimensions = nach tw/th, count = nach tx/ty" },
+    { "column": "tw", "urlParam": "tw", "type": "integer", "default": "1024", "min": 1, "max": 8129, "description": "Kachelbreite in Pixeln bei tiles=dimensions" },
+    { "column": "th", "urlParam": "th", "type": "integer", "default": "1024", "min": 1, "max": 8129, "description": "Kachelhöhe in Pixeln bei tiles=dimensions" },
+    { "column": "tx", "urlParam": "tx", "type": "integer", "default": "1", "min": 1, "max": 64, "description": "Spalten bei tiles=count" },
+    { "column": "ty", "urlParam": "ty", "type": "integer", "default": "1", "min": 1, "max": 64, "description": "Zeilen bei tiles=count" },
+    { "column": "pad", "urlParam": "pad", "type": "boolean", "default": "0", "description": "Kantenpolsterung der Kacheln (0/1)" },
+    { "column": "ue", "urlParam": "ue", "type": "boolean", "default": "0", "description": "Unreal-Namensschema _x00_y00 für Kacheln (0/1)" }
   ],
   "forcedDefaults": {
-    "$comment": "Im Batch fest gesetzt, damit nur die Heightmap entsteht. Alle Map-, Mesh-, OSM-, Baum-, Poster- und Höhenlinien-Optionen bleiben aus.",
+    "$comment": "Im Batch fest gesetzt (URL-Parameter und -Schreibweise), damit nur die Heightmap entsteht: alle Map-, Masken-, Mesh-, OSM-, Carve-, Paint-, Scatter-, Spline-, Baum-, Gebäude-, Höhenlinien- und Seamless-Optionen sowie Import-Skripte und ZIP bleiben aus.",
     "nmap": "off",
-    "slope": 0, "curv": 0, "ao": 0, "flow": 0, "aspect": 0, "sunmap": 0,
-    "wmask": 0, "tree": 0, "bld": 0,
+    "slope": "0",
+    "curv": "0",
+    "bands": "",
+    "ao": "0",
+    "flow": "0",
+    "aspect": "0",
+    "sunmap": "0",
+    "wmask": "0",
+    "osm": "",
+    "osmw": "0",
+    "croad": "0",
+    "crail": "0",
+    "criv": "0",
+    "clake": "0",
+    "paint": "",
+    "scat": "",
+    "spl": "",
+    "tree": "0",
+    "bld": "0",
     "ci": "",
-    "scripts": 0,
-    "zip": 0,
-    "z": "aus oz ableiten (nur Vorschau, ohne Einfluss auf den Export)"
+    "seam": "off",
+    "scripts": "0",
+    "zip": "0"
+  },
+  "derived": {
+    "$comment": "Parameter, die aus einer anderen Spalte übernommen werden. z ist nur der Kartenausschnitt der Vorschau und ohne Einfluss auf den Export.",
+    "z": "oz"
   }
 }
