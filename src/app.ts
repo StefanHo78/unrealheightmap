@@ -41,6 +41,9 @@ import {ResampleSpec, decodeShape, encodeShape, normaliseAngle, resampleRotatedR
 import {LengthUnit, MM_PER_UNIT, POSTER_MAX_PIXELS, POSTER_MAX_SIDE, POSTER_THEMES, PaperSize, PosterStyle, niceDistance, pagePixels, posterQrUrl, qrColours, qrModules} from "./poster";
 import {AreaPlan, ExtendedProcessOptions, MeshExtras, PipelineExtras, TerrainOps, TextFile} from "./processor";
 import {LandSeaSource, SOURCE_HOME} from "./extra-sources";
+import {ExportSettings, TileExportConfig, TileExportMode, exportSettingsFrom, tileExportConfig} from "./export-settings";
+import {TileSlice, TileSliceInfo, baseFilename, buildSegments, exportErrorFrom, fileExtension, filenameArgs, heightmapFilename, padNumber, sliceTile, tileLayout, tileSliceInfos, tileSuffix} from "./heightmap-export";
+import type {HeightmapFile, HeightmapFileSink, HeightmapPipeline, HeightmapRunSummary} from "./batch/types";
 import {HillshadeLayer} from "./hillshade-layer";
 import {TintLayer, TintParams} from "./tint-layer";
 import {tintPalette} from "./tint-render";
@@ -100,38 +103,35 @@ type StoredItemValue = {
 
 type ImageLocation = TileCoords;
 
-type TileExportMode = 'off' | 'dimensions' | 'count';
-
-type TileExportConfig = {
-  enabled: boolean;
-  mode: TileExportMode;
-  tileWidth: number;
-  tileHeight: number;
-  tilesX: number;
-  tilesY: number;
-};
-
-type TileSliceInfo = {
-  width: number;
-  height: number;
-  startX: number;
-  startY: number;
-  row: number;
-  column: number;
-  totalRows: number;
-  totalColumns: number;
-};
-
-type TileSlice = TileSliceInfo & {
-  data: Float32Array;
-};
-
 type StreamingSummary = {
   count: number;
   minBefore: number;
   maxBefore: number;
   minAfter: number;
   maxAfter: number;
+};
+
+/** One heightmap export (Generate button or batch row): its settings and what it has produced so far. */
+type HeightmapRun = {
+  s: ExportSettings;
+  /** Button export: results panel, downloads, analytics. Otherwise (batch) only the sink sees anything. */
+  ui: boolean;
+  sink: HeightmapFileSink;
+  onProgress?: (message : string, percent : number) => void;
+  /** OSM features being downloaded for this export. */
+  osm: Promise<OsmFeature[] | null>;
+  /** A tile failed to load, which makes stitching fail too. */
+  tileFailed: boolean;
+  /** Heightmap files written, for the import scripts. */
+  heightmaps: ScriptTile[];
+  mapFiles: string[];
+  summary: HeightmapRunSummary;
+};
+
+export type HeightmapExportOptions = {
+  ui: boolean;
+  /** Progress for a run without UI (the button's run shows the bar under the button). */
+  onProgress?: (message : string, percent : number) => void;
 };
 
 let currentRequests: XMLHttpRequest[] = [];
@@ -198,11 +198,8 @@ export default class App {
   tileUnrealNameEl: JQuery<HTMLLabelElement>;
   placeSearch: PlaceSearch;
   profileTool: ProfileTool | null = null;
-  /** Heightmap files written by the current export, for the import scripts. */
-  exportedHeightmaps: ScriptTile[] = [];
-  exportedMapFiles: string[] = [];
-  /** OSM features being downloaded for the current heightmap export. */
-  pendingOsm: Promise<OsmFeature[] | null> = Promise.resolve(null);
+  /** The heightmap export running now; only one at a time. */
+  heightmapRun: HeightmapRun | null = null;
   preview: TerrainPreview | null = null;
   previewCache: {key: string, input: MeshInput} | null = null;
   previewBusy: boolean = false;
@@ -393,17 +390,17 @@ export default class App {
     setTimeout(() => this.els.copyLink.text(original), 2000);
   }
   /** The map layer on screen (and used for albedo/textures): the chosen one on Earth, the world's basemap elsewhere. */
-  activeLayerKey() : string {
-    const body = this.getBody();
-    if (this.getElevationSource().id === 'gale') return 'gale';
-    return body === 'earth' ? this.inputs.maptype.val().toString() : body;
+  activeLayerKey(s : ExportSettings = this.exportSettings('elevsource', 'maptype')) : string {
+    const body = this.getBody(s);
+    if (this.getElevationSource(s).id === 'gale') return 'gale';
+    return body === 'earth' ? s.mapType : body;
   }
-  getBody() : Body {
-    return (this.getElevationSource().body ?? 'earth') as Body;
+  getBody(s : ExportSettings = this.exportSettings('elevsource')) : Body {
+    return (this.getElevationSource(s).body ?? 'earth') as Body;
   }
   /** Sphere radius for ground distances on the current world. */
-  bodyRadius() : number {
-    return this.getElevationSource().radius ?? BODY_RADIUS.earth;
+  bodyRadius(s : ExportSettings = this.exportSettings('elevsource')) : number {
+    return this.getElevationSource(s).radius ?? BODY_RADIUS.earth;
   }
   /** Switch the map (and things that only make sense on Earth) when the elevation source moves to another world. */
   currentSourceId : string = '';
@@ -1063,58 +1060,8 @@ export default class App {
     const dimText = `${localFormatNumber(approxWidth, 0)} × ${localFormatNumber(approxHeight, 0)}px`;
     this.els.tilingSummary.text(`Tiled export: ${config.tilesX} × ${config.tilesY} ${tileWord} (${totalTiles} total), target size ${dimText}. Edge tiles resize automatically.`);
   }
-  getTileExportConfig(totalWidth?: number, totalHeight?: number) : TileExportConfig {
-    const mode = (this.inputs.tileMode?.val()?.toString() || 'off') as TileExportMode;
-    const widthValue = typeof totalWidth === 'number' ? totalWidth : this.getNumericInputValue(this.inputs.width);
-    const heightValue = typeof totalHeight === 'number' ? totalHeight : this.getNumericInputValue(this.inputs.height);
-    const safeWidth = Math.max(1, Math.floor(isNaN(widthValue) ? 0 : widthValue));
-    const safeHeight = Math.max(1, Math.floor(isNaN(heightValue) ? 0 : heightValue));
-    const baseConfig : TileExportConfig = {
-      enabled: false,
-      mode,
-      tileWidth: safeWidth,
-      tileHeight: safeHeight,
-      tilesX: 1,
-      tilesY: 1,
-    };
-    if (mode === 'off') {
-      return baseConfig;
-    }
-    if (mode === 'dimensions') {
-      const requestedWidth = Math.max(1, this.getNumericInputValue(this.inputs.tileWidth));
-      const requestedHeight = Math.max(1, this.getNumericInputValue(this.inputs.tileHeight));
-      if (!requestedWidth || !requestedHeight) {
-        return baseConfig;
-      }
-      const tilesX = Math.max(1, Math.ceil(safeWidth / requestedWidth));
-      const tilesY = Math.max(1, Math.ceil(safeHeight / requestedHeight));
-      return {
-        enabled: true,
-        mode,
-        tileWidth: requestedWidth,
-        tileHeight: requestedHeight,
-        tilesX,
-        tilesY,
-      };
-    }
-    if (mode === 'count') {
-      const countX = Math.max(1, this.getNumericInputValue(this.inputs.tileCountX));
-      const countY = Math.max(1, this.getNumericInputValue(this.inputs.tileCountY));
-      if (!countX || !countY) {
-        return baseConfig;
-      }
-      const tileWidth = Math.max(1, Math.ceil(safeWidth / countX));
-      const tileHeight = Math.max(1, Math.ceil(safeHeight / countY));
-      return {
-        enabled: true,
-        mode,
-        tileWidth,
-        tileHeight,
-        tilesX: countX,
-        tilesY: countY,
-      };
-    }
-    return baseConfig;
+  getTileExportConfig(totalWidth?: number, totalHeight?: number, s : ExportSettings = this.exportSettings('tilemode', 'tilewidth', 'tileheight', 'tilecountx', 'tilecounty', 'width', 'height')) : TileExportConfig {
+    return tileExportConfig(s.tiles, typeof totalWidth === 'number' ? totalWidth : s.width, typeof totalHeight === 'number' ? totalHeight : s.height);
   }
   positionOutputZoomControls(boundsInput?: L.LatLngBoundsExpression | L.LatLngBounds) {
     if (!this.zoom.in || !this.zoom.out || !this.map) {
@@ -1585,12 +1532,12 @@ export default class App {
     this.sections.osm.append(this.els.columnsOsm);
     this.sections.scripts.append(scripts.label, note('Python scripts for Blender and Unreal, plus a README with the numbers, offered after each heightmap export.'));
     this.els.osmChecks.find('input').on('change', () => {
-      this.inputs.osmLayers.val(this.getOsmLayerIds().join(','));
+      this.inputs.osmLayers.val(this.els.osmChecks.find('input:checked').map((_, el) => $(el).attr('data-osm')).get().join(','));
       this.inputs.osmLayers.trigger('change');
     });
   }
-  getOsmLayerIds() : string[] {
-    return this.els.osmChecks?.find('input:checked').map((_, el) => $(el).attr('data-osm')).get() ?? [];
+  getOsmLayerIds(s : ExportSettings = this.exportSettings('osmlayers')) : string[] {
+    return s.osmLayers;
   }
   /** Tick the layer boxes to match the hidden setting (after loading a link or saved values). */
   syncOsmCheckboxes() {
@@ -1601,14 +1548,14 @@ export default class App {
     });
     this.updateOsmNote();
   }
-  osmGridFor(state : ConfigState) : OsmGrid {
+  osmGridFor(state : ConfigState, s : ExportSettings = this.exportSettings('rotation')) : OsmGrid {
     return {
       zoom: state.zoom,
       x0: state.exactPos.x - state.widthInTiles / 2,
       y0: state.exactPos.y - state.heightInTiles / 2,
       width: Math.round(state.width),
       height: Math.round(state.height),
-      rotation: this.getRotation() || undefined,
+      rotation: this.getRotation(s) || undefined,
     };
   }
   updateOsmNote() {
@@ -1625,13 +1572,13 @@ export default class App {
       : 'No OpenStreetMap layers selected.');
   }
   /** Start downloading OSM features for an export; resolves to null when there's nothing to do. */
-  fetchOsmForExport(state : ConfigState) : Promise<OsmFeature[] | null> {
-    return this.fetchOsm(state, this.osmLayersFor('heightmap'));
+  fetchOsmForExport(state : ConfigState, s : ExportSettings = this.exportSettings(), ui = true) : Promise<OsmFeature[] | null> {
+    return this.fetchOsm(state, this.osmLayersFor('heightmap', s), !ui, s, ui);
   }
-  async rasterizeOsmFor(features : OsmFeature[] | null, state : ConfigState) : Promise<DerivedMap[]> {
-    if (!features || !this.getOsmLayerIds().length) return [];
-    const weights = this.inputs.osmWeights?.is(':checked') ?? false;
-    return processor.rasterizeOsm(features, this.osmGridFor(state), this.getOsmLayerIds(), weights);
+  async rasterizeOsmFor(features : OsmFeature[] | null, state : ConfigState, s : ExportSettings = this.exportSettings('osmlayers', 'osmweights', 'rotation')) : Promise<DerivedMap[]> {
+    if (!features || !this.getOsmLayerIds(s).length) return [];
+    const weights = s.osmWeights;
+    return processor.rasterizeOsm(features, this.osmGridFor(state, s), this.getOsmLayerIds(s), weights);
   }
   hookExtraOutputControls(doHeightsDebounced : () => void) {
     const watch = (key : SettingKey, input : JQuery<HTMLElement>, refreshHeights = false) => {
@@ -1664,31 +1611,21 @@ export default class App {
     });
     this.map?.on('moveend', debounce(100, () => this.updateOsmNote()));
   }
-  getWaterLevel() : number {
-    const level = parseFloat(this.inputs.waterLevel?.val()?.toString() ?? '0');
-    return Number.isFinite(level) ? level : 0;
+  getWaterLevel(s : ExportSettings = this.exportSettings('waterlevel')) : number {
+    return s.waterLevel;
   }
-  getDerivedMapOptions() : DerivedMapOptions {
-    return {
-      normal: (this.inputs.normalMap?.val()?.toString() || 'off') as NormalMapConvention,
-      slope: this.inputs.slopeMap?.is(':checked') ?? false,
-      curvature: this.inputs.curvatureMap?.is(':checked') ?? false,
-      ao: this.inputs.aoMap?.is(':checked') ?? false,
-      flow: this.inputs.flowMap?.is(':checked') ?? false,
-      aspect: this.inputs.aspectMap?.is(':checked') ?? false,
-      waterMask: this.inputs.waterMask?.is(':checked') ?? false,
-      heightBands: parseHeightBands(this.inputs.heightBands?.val()?.toString() ?? ''),
-    };
+  getDerivedMapOptions(s : ExportSettings = this.exportSettings('normalmap', 'slopemap', 'curvaturemap', 'aomap', 'flowmap', 'aspectmap', 'watermask', 'heightbands')) : DerivedMapOptions {
+    return s.derivedMaps;
   }
   /** Options for the worker: water handling plus any extra maps, sized for this export. */
-  getProcessOptions(state : ConfigState, includeMaps : boolean = true, extra : {area? : AreaPlan, terrain? : TerrainOps} = {}) : ExtendedProcessOptions {
+  getProcessOptions(state : ConfigState, includeMaps : boolean = true, extra : {area? : AreaPlan, terrain? : TerrainOps} = {}, s : ExportSettings = this.exportSettings()) : ExtendedProcessOptions {
     return {
       ...extra,
       water: {
-        level: this.getWaterLevel(),
-        flatten: this.inputs.flattenWater?.is(':checked') ?? false,
+        level: this.getWaterLevel(s),
+        flatten: s.flattenWater,
       },
-      maps: includeMaps ? this.getDerivedMapOptions() : undefined,
+      maps: includeMaps ? this.getDerivedMapOptions(s) : undefined,
       metresPerPixel: {
         x: state.phys.width / state.width,
         y: state.phys.height / state.height,
@@ -2586,27 +2523,15 @@ export default class App {
     this.els.treePreview.on('click', () => { trackEvent('trees/preview'); this.previewTrees(); });
     this.els.treeHide.on('click', () => this.removeOverlay('trees'));
   }
-  getTreeSettings() : TreeSettings {
-    const num = (input : JQuery<HTMLElement>, def : number) => {
-      const v = parseFloat((input?.val() ?? '').toString());
-      return Number.isFinite(v) && v > 0 ? v : def;
-    };
-    const d = defaultTreeSettings;
-    const leaf = (this.inputs.treeLeaf?.val() ?? d.leaf).toString() as LeafType;
-    return {
-      minHeight: num(this.inputs.treeMin, d.minHeight),
-      density: num(this.inputs.treeDensity, d.density),
-      spacing: num(this.inputs.treeSpacing, d.spacing),
-      leaf: ['conifer', 'broadleaf', 'mixed'].includes(leaf) ? leaf : d.leaf,
-      swiss: this.inputs.treeSwiss?.is(':checked') ?? true,
-    };
+  getTreeSettings(s : ExportSettings = this.exportSettings('treemin', 'treedensity', 'treespacing', 'treeleaf', 'treeswiss')) : TreeSettings {
+    return s.trees;
   }
-  wantsTrees() : boolean {
-    return this.isEarth() && (this.inputs.treeMap?.is(':checked') ?? false);
+  wantsTrees(s : ExportSettings = this.exportSettings('elevsource', 'treemap')) : boolean {
+    return this.isEarth(s) && s.treeMap;
   }
   /** Canopy height / tree cover rasters for an output state's area. */
-  async treeRastersFor(state : ConfigState, settings : TreeSettings, progress? : TreeProgress) : Promise<TreeRaster[]> {
-    const box = gridBBox(this.osmGridFor(state));
+  async treeRastersFor(state : ConfigState, settings : TreeSettings, progress? : TreeProgress, s : ExportSettings = this.exportSettings('rotation')) : Promise<TreeRaster[]> {
+    const box = gridBBox(this.osmGridFor(state, s));
     const mpp = (state.phys.width / state.width + state.phys.height / state.height) / 2;
     return fetchTreeRasters(box, mpp, {swiss: settings.swiss, singleTrees: true}, undefined, progress);
   }
@@ -3014,78 +2939,60 @@ export default class App {
   /* ------------------------------------------------------------------ */
   /* Settings for the new features                                       */
   /* ------------------------------------------------------------------ */
-  getRotation() : number {
-    const v = parseFloat((this.inputs.rotation?.val() ?? '0').toString());
-    return Number.isFinite(v) ? normaliseAngle(v) : 0;
+  getRotation(s : ExportSettings = this.exportSettings('rotation')) : number {
+    return s.rotation;
   }
-  getShape() : [number, number][] {
-    return decodeShape((this.inputs.shape?.val() ?? '').toString());
+  getShape(s : ExportSettings = this.exportSettings('shape')) : [number, number][] {
+    return s.shape;
   }
-  getSeamlessOptions() : SeamlessOptions {
-    const overlap = parseFloat((this.inputs.seamOverlap?.val() ?? '12').toString());
-    return {
-      mode: ((this.inputs.seamMode?.val() ?? 'off').toString() as SeamlessOptions['mode']),
-      period: ((this.inputs.seamPeriod?.val() ?? 'texture').toString() as SeamlessOptions['period']),
-      overlap: (Number.isFinite(overlap) ? overlap : 12) / 100,
-    };
+  getSeamlessOptions(s : ExportSettings = this.exportSettings('seammode', 'seamperiod', 'seamoverlap')) : SeamlessOptions {
+    return s.seamless;
   }
-  getSeaLevel() : number {
-    const v = parseFloat((this.inputs.seaLevel?.val() ?? '0').toString());
-    return Number.isFinite(v) ? v : 0;
+  getSeaLevel(s : ExportSettings = this.exportSettings('sealevel')) : number {
+    return s.seaLevel;
   }
-  getCarveOptions() : CarveOptions {
-    const num = (el : JQuery<HTMLElement>, d : number) => {
-      const v = parseFloat((el?.val() ?? '').toString());
-      return Number.isFinite(v) ? v : d;
-    };
-    return {
-      roads: this.inputs.carveRoads?.is(':checked') ?? false,
-      railways: this.inputs.carveRail?.is(':checked') ?? false,
-      rivers: this.inputs.carveRivers?.is(':checked') ?? false,
-      lakes: this.inputs.carveLakes?.is(':checked') ?? false,
-      shoulder: Math.max(0, num(this.inputs.carveShoulder, 8)),
-      riverDepth: Math.max(0, num(this.inputs.carveDepth, 1)),
-    };
+  getCarveOptions(s : ExportSettings = this.exportSettings('carveroads', 'carverail', 'carverivers', 'carvelakes', 'carveshoulder', 'carvedepth')) : CarveOptions {
+    return s.carve;
   }
-  getPaintSettings() : PaintSettings {
-    return decodePaint((this.inputs.paint?.val() ?? '').toString());
+  getPaintSettings(s : ExportSettings = this.exportSettings('paint')) : PaintSettings {
+    return s.paint;
   }
-  getScatterSets() : ScatterSet[] {
-    return decodeScatter((this.inputs.scatter?.val() ?? '').toString());
+  getScatterSets(s : ExportSettings = this.exportSettings('scatter')) : ScatterSet[] {
+    return s.scatter;
   }
-  getSplineLayers() : string[] {
-    return (this.inputs.splines?.val() ?? '').toString().split(',').filter(Boolean);
+  getSplineLayers(s : ExportSettings = this.exportSettings('splines')) : string[] {
+    return s.splines;
   }
-  wantsBuildings() : boolean {
-    return this.getBody() === 'earth' && (this.inputs.buildings?.is(':checked') ?? false);
+  wantsBuildings(s : ExportSettings = this.exportSettings('elevsource', 'buildings')) : boolean {
+    return this.getBody(s) === 'earth' && s.buildings;
   }
-  isEarth() : boolean {
-    return this.getBody() === 'earth';
+  isEarth(s : ExportSettings = this.exportSettings('elevsource')) : boolean {
+    return this.getBody(s) === 'earth';
   }
   /** Features that need the whole area processed in one go (so no streamed tiles). */
-  needsWholeArea() : boolean {
-    return this.getRotation() !== 0 || this.getSeamlessOptions().mode !== 'off' || this.getShape().length >= 3 ||
-      this.getPaintSettings().enabled || this.getScatterSets().length > 0 || this.getSplineLayers().length > 0 || this.wantsTrees() ||
-      (this.inputs.sunMap?.is(':checked') ?? false) || wantsCarve(this.getCarveOptions()) || this.getSeaLevel() !== 0;
+  needsWholeArea(s : ExportSettings = this.exportSettings()) : boolean {
+    return this.getRotation(s) !== 0 || this.getSeamlessOptions(s).mode !== 'off' || this.getShape(s).length >= 3 ||
+      this.getPaintSettings(s).enabled || this.getScatterSets(s).length > 0 || this.getSplineLayers(s).length > 0 || this.wantsTrees(s) ||
+      s.sunMap || wantsCarve(this.getCarveOptions(s)) || this.getSeaLevel(s) !== 0;
   }
   /** OpenStreetMap layers an export needs: masks, carving, painting, scatter, splines, buildings. */
-  osmLayersFor(purpose : 'heightmap' | 'model' | 'preview' | 'raw') : string[] {
-    if (!this.isEarth()) return [];
-    const ids = new Set<string>(carveLayers(this.getCarveOptions()));
+  osmLayersFor(purpose : 'heightmap' | 'model' | 'preview' | 'raw', s : ExportSettings = this.exportSettings()) : string[] {
+    if (!this.isEarth(s)) return [];
+    const ids = new Set<string>(carveLayers(this.getCarveOptions(s)));
     if (purpose === 'heightmap') {
-      this.getOsmLayerIds().forEach(id => ids.add(id));
-      paintOsmLayers(this.getPaintSettings()).forEach(id => ids.add(id));
-      for (const set of this.getScatterSets()) if (set.source.startsWith('osm:')) ids.add(set.source.slice(4));
-      this.getSplineLayers().forEach(id => ids.add(id));
-      if (this.wantsTrees()) ids.add('forest');
+      this.getOsmLayerIds(s).forEach(id => ids.add(id));
+      paintOsmLayers(this.getPaintSettings(s)).forEach(id => ids.add(id));
+      for (const set of this.getScatterSets(s)) if (set.source.startsWith('osm:')) ids.add(set.source.slice(4));
+      this.getSplineLayers(s).forEach(id => ids.add(id));
+      if (this.wantsTrees(s)) ids.add('forest');
     }
-    if ((purpose === 'model' || purpose === 'preview') && this.wantsBuildings()) ids.add('buildings');
+    if ((purpose === 'model' || purpose === 'preview') && this.wantsBuildings(s)) ids.add('buildings');
     return Array.from(ids);
   }
   /** Download (or reuse) OpenStreetMap features for an area. */
-  fetchOsm(state : ConfigState, ids : string[], quiet = false) : Promise<OsmFeature[] | null> {
-    if (!ids.length || !this.isEarth()) return Promise.resolve(null);
-    const bbox = gridBBox(this.osmGridFor(state));
+  fetchOsm(state : ConfigState, ids : string[], quiet = false, s : ExportSettings = this.exportSettings('elevsource', 'rotation'), track = true) : Promise<OsmFeature[] | null> {
+    if (!ids.length || !this.isEarth(s)) return Promise.resolve(null);
+    const bbox = gridBBox(this.osmGridFor(state, s));
     if (bboxAreaKm2(bbox) > OSM_MAX_AREA_KM2) {
       if (!quiet) this.displayError({text: `OpenStreetMap features skipped: the area is larger than ${OSM_MAX_AREA_KM2.toLocaleString()} km².`}, 'osm/too-large');
       return Promise.resolve(null);
@@ -3093,7 +3000,7 @@ export default class App {
     const key = `${[bbox.south, bbox.west, bbox.north, bbox.east].map(v => v.toFixed(5)).join(',')}|${ids.slice().sort().join(',')}`;
     const cached = this.osmCache.get(key);
     if (cached) return cached;
-    trackEvent(`generate/osm/${ids.length}`);
+    if (track) trackEvent(`generate/osm/${ids.length}`);
     // Overpass can be very slow when busy: give up after two minutes rather than stall the export
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 120000);
@@ -3127,9 +3034,9 @@ export default class App {
    * output grid: rotation resamples a bigger axis-aligned box, seam cutting
    * needs a strip past the right and bottom edges.
    */
-  planFor(state : ConfigState) : {fetchState : ConfigState, area : AreaPlan} {
-    const rotation = this.getRotation();
-    const seam = this.getSeamlessOptions();
+  planFor(state : ConfigState, s : ExportSettings = this.exportSettings('rotation', 'seammode', 'seamperiod', 'seamoverlap')) : {fetchState : ConfigState, area : AreaPlan} {
+    const rotation = this.getRotation(s);
+    const seam = this.getSeamlessOptions(s);
     const seamOn = seam.mode !== 'off' && state.width * state.height <= SEAMLESS_MAX_PIXELS;
     const margin = seamOn ? seamlessMargin(state.width, state.height, seam) : 0;
     const gw = state.width + margin, gh = state.height + margin;
@@ -3145,26 +3052,26 @@ export default class App {
     return {fetchState: this.deriveState(state, fw, fh, cx, cy), area};
   }
   baseName(state : ConfigState) : string {
-    return format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
+    return baseFilename(state);
   }
   /** Terrain edits and extra outputs for one job. */
-  terrainOpsFor(state : ConfigState, purpose : 'heightmap' | 'model' | 'preview' | 'raw', features : OsmFeature[] | null) : TerrainOps {
-    const ops : TerrainOps = {name: this.baseName(state), grid: this.osmGridFor(state)};
-    const sea = this.getSeaLevel();
+  terrainOpsFor(state : ConfigState, purpose : 'heightmap' | 'model' | 'preview' | 'raw', features : OsmFeature[] | null, s : ExportSettings = this.exportSettings()) : TerrainOps {
+    const ops : TerrainOps = {name: this.baseName(state), grid: this.osmGridFor(state, s)};
+    const sea = this.getSeaLevel(s);
     if (sea) ops.seaLevel = sea;
-    const carve = this.getCarveOptions();
+    const carve = this.getCarveOptions(s);
     if (wantsCarve(carve) && features) ops.carve = carve;
-    const shape = this.getShape();
+    const shape = this.getShape(s);
     if (shape.length >= 3) ops.shape = shape;
     if (features) ops.features = features;
     if (purpose === 'heightmap') {
-      const paint = this.getPaintSettings();
+      const paint = this.getPaintSettings(s);
       if (paint.enabled) ops.paint = paint;
-      const scatter = this.getScatterSets();
+      const scatter = this.getScatterSets(s);
       if (scatter.length) ops.scatter = scatter;
-      const splines = this.getSplineLayers();
+      const splines = this.getSplineLayers(s);
       if (splines.length && features) ops.splines = splines;
-      if (this.inputs.sunMap?.is(':checked') && this.isEarth()) {
+      if (s.sunMap && this.isEarth(s)) {
         ops.sunlight = {latitude: state.latitude, longitude: state.longitude, year: new Date().getFullYear(), stepHours: 1};
       }
     }
@@ -4013,15 +3920,19 @@ export default class App {
     }
     el.val(value);
   }
-  readSettings() : SettingValues {
+  readSettings(keys : SettingKey[] = Object.keys(SETTINGS) as SettingKey[]) : SettingValues {
     const values : SettingValues = {};
-    for (const key of Object.keys(SETTINGS) as SettingKey[]) {
+    for (const key of keys) {
       const value = this.readSetting(key);
       if (value !== undefined) {
         values[key] = value;
       }
     }
     return values;
+  }
+  /** Export settings from the form; with keys, only those are read and the rest are defaults. */
+  exportSettings(...keys : SettingKey[]) : ExportSettings {
+    return exportSettingsFrom(this.readSettings(keys.length ? keys : undefined));
   }
   insertSavedValues() {
     for (const key of Object.keys(SETTINGS) as SettingKey[]) {
@@ -4470,20 +4381,20 @@ export default class App {
       url: ''
     };
   }
-  getCurrentState(scaleApprox : number = 1) : ConfigState {
+  getCurrentState(scaleApprox : number = 1, s : ExportSettings = this.exportSettings('outputzoom', 'latitude', 'longitude', 'width', 'height', 'elevsource')) : ConfigState {
     const state = this.newState();
 
-    const z = parseInt(this.inputs.outputzoom.val().toString());
+    const z = s.outputZoom;
     const newZ = Math.floor(Math.min(18, Math.max(1, z + Math.log2(scaleApprox))));
     const scale = Math.pow(2, newZ-z);
 
-    state.latitude  = parseFloat(this.inputs.latitude.val().toString());
-    state.longitude = parseFloat(this.inputs.longitude.val().toString());
+    state.latitude  = s.latitude;
+    state.longitude = s.longitude;
     state.z         = newZ;
     state.zoom      = newZ;
     // Whole pixels: a scaled-down grid (e.g. 2017 px at 1/4) must not end up fractional
-    state.width     = Math.max(1, Math.round(parseInt(this.inputs.width.val().toString()) * scale));
-    state.height    = Math.max(1, Math.round(parseInt(this.inputs.height.val().toString()) * scale));
+    state.width     = Math.max(1, Math.round(s.width * scale));
+    state.height    = Math.max(1, Math.round(s.height * scale));
 
     state.exactPos = App.getTileCoordsFromLatLngExact(state.latitude, state.longitude, state.zoom);
     state.widthInTiles = state.width/NextZen.tileWidth;
@@ -4527,19 +4438,19 @@ export default class App {
     state.phys.width = this.getDistanceBetweenLatLngs(state.bounds[0], {
       latitude: state.bounds[0].latitude,
       longitude: state.bounds[1].longitude,
-    });
+    }, s);
 
     // Height = difference in latitudes
     state.phys.height = this.getDistanceBetweenLatLngs(state.bounds[0], {
       latitude: state.bounds[1].latitude,
       longitude: state.bounds[0].longitude,
-    });
+    }, s);
 
     return state;
   }
   // From https://www.movable-type.co.uk/scripts/latlong.html
-  getDistanceBetweenLatLngs(point1 : LatLng, point2 : LatLng) : number {
-    const R = this.bodyRadius(); // metres
+  getDistanceBetweenLatLngs(point1 : LatLng, point2 : LatLng, s : ExportSettings = this.exportSettings('elevsource')) : number {
+    const R = this.bodyRadius(s); // metres
     const φ1 = point1.latitude * Math.PI/180; // φ, λ in radians
     const φ2 = point2.latitude * Math.PI/180;
     const Δφ = (point2.latitude-point1.latitude) * Math.PI/180;
@@ -4600,14 +4511,14 @@ export default class App {
     }
   }
   /** One line saying how detailed the data behind the last export really was. */
-  describeElevationDetail(latitude : number, outputZoom : number) : string {
-    const source = this.getElevationSource();
+  describeElevationDetail(latitude : number, outputZoom : number, s : ExportSettings = this.exportSettings('elevsource')) : string {
+    const source = this.getElevationSource(s);
     const stats = source.getStats();
     if (stats.bestZoom === null) {
       return '';
     }
     // metresPerPixel() is for Earth; other worlds scale with their radius
-    const scale = this.getBody() === 'earth' ? 1 : this.bodyRadius() / 6378137;
+    const scale = this.getBody(s) === 'earth' ? 1 : this.bodyRadius(s) / 6378137;
     const mpp = (z : number) => metresPerPixel(z, latitude) * scale;
     const fmt = (z : number) => `${localFormatNumber(mpp(z), mpp(z) < 10 ? 1 : 0)} m/px`;
     const detail = stats.bestZoom === stats.worstZoom
@@ -4618,8 +4529,8 @@ export default class App {
       : '';
     return `Elevation data: ${source.label}, ${detail}.${upscaled}`;
   }
-  getElevationSource() : ElevationSource {
-    const id = (this.inputs.elevSource?.val() ?? 'aws').toString() as ElevationSourceId;
+  getElevationSource(s : ExportSettings = this.exportSettings('elevsource')) : ElevationSource {
+    const id = s.elevationSource as ElevationSourceId;
     return this.elevationSources[id] ?? this.elevationSources.aws;
   }
   /** Highest output zoom the selected elevation source has real data for. */
@@ -4629,16 +4540,18 @@ export default class App {
   isOutputZoomTooHigh() : boolean {
     return parseInt(this.inputs.outputzoom.val().toString()) > this.getMaxOutputZoom();
   }
-  async fetchImage({x,y,z} : TileCoords, state : ConfigState) : Promise<TileLoadState> {
+  async fetchImage({x,y,z} : TileCoords, state : ConfigState, s : ExportSettings = this.exportSettings('elevsource'), rejectAborted = false) : Promise<TileLoadState> {
     if (state.type === 'heightmap') {
       return new Promise((resolve, reject) => {
-        this.getElevationSource().getTile(z, x, y).then(heights => {
+        this.getElevationSource(s).getTile(z, x, y).then(heights => {
           resolve({...state, x, y, buffer: new ArrayBuffer(0), heights});
         }).catch(e => {
           for (let r of currentRequests) {
             r.abort();
           }
           if (e && e.type === 'abort') {
+            // A batch run would otherwise wait forever on a request another failure cancelled
+            if (rejectAborted) reject({...state, x, y, z});
             return;
           }
           console.error(e);
@@ -4740,63 +4653,164 @@ export default class App {
     });
   }
   generate() {
-    this.els.generate.prop('disabled', true);
-    this.getElevationSource().resetStats();
-    this.exportedHeightmaps = [];
-    this.exportedMapFiles = [];
-    const state = this.getCurrentState();
-    this.resetOutput();
-    this.pendingOsm = this.fetchOsmForExport(state);
-    const tileConfig = this.getTileExportConfig(state.width, state.height);
-    if (this.shouldStreamTiles(tileConfig) && !this.needsWholeArea()) {
-      return this.generateStreamedTiles(state, tileConfig)
-      .catch(e => {
-        console.error('Failed to generate tiles', e);
-        trackError(`heightmap-tiled/${exportFailureType(e)}`);
-      }).finally(() => {
-        this.els.generate.prop('disabled', false);
-        currentRequests = [];
-      });
+    const values = this.readSettings();
+    const zipTiles = exportSettingsFrom(values).tileZip;
+    // Single files and unzipped tiles download straight away; georeferencing files are offered as links
+    const uiSink : HeightmapFileSink = async (file) => {
+      if (file.kind === 'heightmap' && !(zipTiles && file.tile)) this.download(file.data, file.filename);
+    };
+    // Failures are already shown and tracked
+    return this.runHeightmapExport(values, uiSink, {ui: true}).catch(() => undefined);
+  }
+
+  /** Heightmap export for the CSV batch: the Generate button's pipeline, without touching the page. */
+  heightmapPipeline : HeightmapPipeline = (values, sink) => this.runHeightmapExport(values, sink, {ui: false});
+
+  /** Whether a heightmap export (button or batch) is running; only one can run at a time. */
+  isExporting() : boolean {
+    return this.heightmapRun !== null;
+  }
+
+  /**
+   * One heightmap export from a complete set of settings. Every heightmap and
+   * georeferencing file goes to the sink as soon as it is encoded. With ui the
+   * results panel, downloads of extras and analytics work as they always have;
+   * without, only the sink sees anything and failures reject with an Error.
+   */
+  async runHeightmapExport(values : SettingValues, sink : HeightmapFileSink, opts : HeightmapExportOptions) : Promise<HeightmapRunSummary> {
+    if (this.heightmapRun) {
+      const busy = new Error('Another heightmap export is still running. Please wait until it has finished.');
+      if (opts.ui) {
+        if (!this.els.outputContainer) this.resetOutput();
+        this.displayError({text: busy.message}, 'heightmap/busy');
+      }
+      throw busy;
     }
-    return this.generateStandard(state)
-    .catch(e => {
-      console.error('Failed to load images', e);
-      trackError(`heightmap/${this.tileFailed ? 'tiles' : exportFailureType(e)}`);
-    }).finally(() => {
-      this.els.generate.prop('disabled', false);
+    const s = exportSettingsFrom(values);
+    const run : HeightmapRun = {
+      s, ui: opts.ui, sink, onProgress: opts.onProgress,
+      osm: Promise.resolve(null), tileFailed: false, heightmaps: [], mapFiles: [],
+      summary: {files: 0, bytes: 0, width: 0, height: 0, minHeight: 0, maxHeight: 0},
+    };
+    this.heightmapRun = run;
+    if (run.ui) this.els.generate.prop('disabled', true);
+    let streamed = false;
+    try {
+      if (!run.ui && s.outputZoom > this.getElevationSource(s).maxZoom) {
+        throw new Error(`Output zoom ${s.outputZoom} is above ${this.getElevationSource(s).maxZoom}, the highest this elevation source has data for.`);
+      }
+      this.getElevationSource(s).resetStats();
+      const state = this.getCurrentState(1, s);
+      if (run.ui) this.resetOutput();
+      run.osm = this.fetchOsmForExport(state, s, run.ui);
+      const tileConfig = this.getTileExportConfig(state.width, state.height, s);
+      streamed = this.shouldStreamTiles(tileConfig, s) && !this.needsWholeArea(s);
+      if (streamed) {
+        await this.generateStreamedTiles(state, tileConfig, run);
+      } else {
+        await this.generateStandard(state, run);
+      }
+      return run.summary;
+    } catch (e) {
+      console.error(streamed ? 'Failed to generate tiles' : 'Failed to load images', e);
+      if (run.ui) trackError(streamed ? `heightmap-tiled/${exportFailureType(e)}` : `heightmap/${run.tileFailed ? 'tiles' : exportFailureType(e)}`);
+      throw exportErrorFrom(e);
+    } finally {
+      if (run.ui) this.els.generate.prop('disabled', false);
       currentRequests = [];
+      this.heightmapRun = null;
+    }
+  }
+
+  /** Progress of a heightmap export: the bar under the button, or the batch's callback. */
+  exportProgress(run : HeightmapRun, message : string, percent : number = 0) {
+    if (run.ui) {
+      this.showProcessingProgress(message, percent);
+    } else {
+      run.onProgress?.(message, Math.max(0, Math.min(100, percent)));
+    }
+  }
+
+  /** Hand a file to the run's sink and wait for it, counting what went out. */
+  async sendExportFile(run : HeightmapRun, file : HeightmapFile) {
+    run.summary.files += 1;
+    run.summary.bytes += file.data.size;
+    await run.sink(file);
+  }
+
+  async sendHeightmapFile(run : HeightmapRun, blob : Blob, filename : string, tileInfo? : TileSlice | TileSliceInfo) {
+    await this.sendExportFile(run, {
+      filename,
+      extension: fileExtension(filename),
+      kind: 'heightmap',
+      tileSuffix: this.buildTileSuffix(tileInfo, run.s),
+      tile: tileInfo ? {row: tileInfo.row, column: tileInfo.column, totalRows: tileInfo.totalRows, totalColumns: tileInfo.totalColumns} : undefined,
+      data: blob,
     });
   }
 
-  /** A tile of the current export failed to load, which makes stitching fail too. */
-  tileFailed = false;
-  generateStandard(state: ConfigState) {
-    this.tileFailed = false;
-    const plan = this.planFor(state);
+  async sendGeoreferenceFiles(run : HeightmapRun, files : {filename: string, blob: Blob}[], heightmapFilename : string, tileInfo? : TileSlice | TileSliceInfo) {
+    for (const file of files) {
+      await this.sendExportFile(run, {
+        filename: file.filename,
+        extension: fileExtension(file.filename),
+        kind: 'georef',
+        tileSuffix: this.buildTileSuffix(tileInfo, run.s),
+        tile: tileInfo ? {row: tileInfo.row, column: tileInfo.column, totalRows: tileInfo.totalRows, totalColumns: tileInfo.totalColumns} : undefined,
+        heightmapFilename,
+        data: file.blob,
+      });
+    }
+  }
+
+  /** The OSM features of a run. A batch run fails rather than export terrain without the carving it asked for. */
+  async exportOsmFeatures(run : HeightmapRun, state : ConfigState) : Promise<OsmFeature[] | null> {
+    const features = await run.osm;
+    if (!run.ui && !features && wantsCarve(run.s.carve) && this.isEarth(run.s) &&
+      bboxAreaKm2(gridBBox(this.osmGridFor(state, run.s))) <= OSM_MAX_AREA_KM2) {
+      throw new Error('OpenStreetMap features for carving could not be downloaded. Please try again.');
+    }
+    return features;
+  }
+
+  generateStandard(state: ConfigState, run: HeightmapRun) {
+    run.tileFailed = false;
+    const plan = this.planFor(state, run.s);
     const fetchState = plan.fetchState;
     const items = this.buildTileFetchList(fetchState);
+    let loaded = 0;
+    let failed : TileCoords | null = null;
     return promiseAllInBatches((item) => {
-      return this.fetchImage(item, fetchState)
+      return this.fetchImage(item, fetchState, run.s, !run.ui)
       .then((im) => {
-        this.imageLoaded(im);
+        if (run.ui) {
+          this.imageLoaded(im);
+        } else {
+          loaded++;
+          this.exportProgress(run, `Loaded ${loaded} / ${items.length} tiles`, loaded / items.length * 100);
+        }
         return im;
       })
       .catch((e) => {
-        this.tileFailed = true;
-        this.displayError({text: `Failed to load image at tile x = ${item.x} y = ${item.y} - please try again`}, `tiles/${this.getElevationSource().id}`);
+        run.tileFailed = true;
+        failed = failed ?? item;
+        if (run.ui) this.displayError({text: `Failed to load image at tile x = ${item.x} y = ${item.y} - please try again`}, `tiles/${this.getElevationSource(run.s).id}`);
       });
     }, items, 200, 0).then((result : TileLoadState[]) => {
+      if (!run.ui && failed) {
+        throw new Error(`Failed to load image at tile x = ${failed.x} y = ${failed.y} (zoom ${failed.z}) - please try again`);
+      }
       return new Promise((resolve, reject)  => {
-        this.els.outputText.html('Generating images (should not take much longer)');
-        this.showProcessingProgress('Stitching tiles…', 0);
+        if (run.ui) this.els.outputText.html('Generating images (should not take much longer)');
+        this.exportProgress(run, 'Stitching tiles…', 0);
         setTimeout(() => {
-          resolve(this.generateOutput(result, state, plan.area));
+          resolve(this.generateOutput(result, state, plan.area, run));
         },1);
       });
     });
   }
 
-  shouldStreamTiles(config: TileExportConfig) {
+  shouldStreamTiles(config: TileExportConfig, s : ExportSettings = this.exportSettings('outputformat', 'normmode', 'normfrom', 'normto')) {
     if (!config.enabled) {
       return false;
     }
@@ -4806,24 +4820,23 @@ export default class App {
     if (config.tilesX === 1 && config.tilesY === 1) {
       return false;
     }
-    const mode = this.getNormaliseModeValue();
-    return mode === NormaliseMode.Off || this.hasManualNormRange();
+    const mode = this.getNormaliseModeValue(s);
+    return mode === NormaliseMode.Off || this.hasManualNormRange(s);
   }
 
-  shouldZipTiles(_tileCount: number) {
-    const zipEnabled = this.tileZipEl?.find('input')?.is(':checked') ?? false;
-    return zipEnabled;
+  shouldZipTiles(_tileCount: number, s : ExportSettings = this.exportSettings('tilezip')) {
+    return s.tileZip;
   }
 
-  shouldPadTiles() {
-    return this.tilePadEl?.find('input')?.is(':checked') ?? false;
+  shouldPadTiles(s : ExportSettings = this.exportSettings('tilepad')) {
+    return s.tilePad;
   }
 
-  shouldUseUnrealNaming() {
-    return this.tileUnrealNameEl?.find('input')?.is(':checked') ?? false;
+  shouldUseUnrealNaming(s : ExportSettings = this.exportSettings('tileunrealname')) {
+    return s.tileUnrealNaming;
   }
 
-  async generateStreamedTiles(state: ConfigState, config: TileExportConfig) {
+  async generateStreamedTiles(state: ConfigState, config: TileExportConfig, run: HeightmapRun) {
     const slices = this.getTileSliceInfos(state, config);
     if (!slices.length) {
       return Promise.resolve();
@@ -4835,15 +4848,15 @@ export default class App {
       minAfter: Number.POSITIVE_INFINITY,
       maxAfter: Number.NEGATIVE_INFINITY,
     };
-    const useZip = this.shouldZipTiles(slices.length);
-    const pad = this.shouldPadTiles();
+    const useZip = this.shouldZipTiles(slices.length, run.s);
+    const pad = this.shouldPadTiles(run.s);
     const targetTileWidth = pad ? config.tileWidth : undefined;
     const targetTileHeight = pad ? config.tileHeight : undefined;
-    const zip = useZip ? new JSZip() : null;
+    const zip = useZip && run.ui ? new JSZip() : null;
     const mapFiles : {filename: string, blob: Blob}[] = [];
-    const osmFeatures = await this.pendingOsm;
+    const osmFeatures = await this.exportOsmFeatures(run, state);
     for (let i = 0; i < slices.length; i++) {
-      const result = await this.processTileSequential(state, slices[i], i + 1, slices.length, summary, useZip, targetTileWidth, targetTileHeight, osmFeatures);
+      const result = await this.processTileSequential(state, slices[i], i + 1, slices.length, summary, run, targetTileWidth, targetTileHeight, osmFeatures);
       if (result) {
         mapFiles.push(...result.maps);
       }
@@ -4853,6 +4866,13 @@ export default class App {
           zip.file(geo.filename, geo.blob);
         }
       }
+    }
+    run.summary.width = state.width;
+    run.summary.height = state.height;
+    run.summary.minHeight = summary.minBefore;
+    run.summary.maxHeight = summary.maxBefore;
+    if (!run.ui) {
+      return;
     }
     await this.deliverDerivedMaps(mapFiles, state);
     if (osmFeatures) {
@@ -4866,8 +4886,8 @@ export default class App {
         minAfter: summary.minAfter,
         maxAfter: summary.maxAfter
       };
-      this.displayHeightData(summaryResult, state as unknown as TileLoadState);
-      this.appendImportScripts(state, summary.minBefore, summary.maxBefore);
+      this.displayHeightData(summaryResult, state as unknown as TileLoadState, run.s);
+      this.appendImportScripts(state, summary.minBefore, summary.maxBefore, run);
       if (useZip && zip) {
         const zipBlob = await zip.generateAsync({type: 'blob'});
         const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
@@ -4878,62 +4898,56 @@ export default class App {
         this.els.outputImage.prepend($('<p>').text(`Saved ${slices.length} tiled files.`));
       }
       this.showResults();
-      this.exportFinished('heightmap', state.width * state.height);
+      this.exportFinished('heightmap', state.width * state.height, run.s);
     }
   }
 
-  async processTileSequential(baseState: ConfigState, sliceInfo: TileSliceInfo, index: number, total: number, summary: StreamingSummary, useZip: boolean, targetTileWidth?: number, targetTileHeight?: number, osmFeatures: OsmFeature[] | null = null) {
-    this.els.outputText.html(`Processing tile ${index}/${total} (row ${sliceInfo.row}, col ${sliceInfo.column})`);
-    const chunkState = this.buildChunkState(baseState, sliceInfo);
+  async processTileSequential(baseState: ConfigState, sliceInfo: TileSliceInfo, index: number, total: number, summary: StreamingSummary, run: HeightmapRun, targetTileWidth?: number, targetTileHeight?: number, osmFeatures: OsmFeature[] | null = null) {
+    const s = run.s;
+    const useZip = this.shouldZipTiles(total, s);
+    if (run.ui) {
+      this.els.outputText.html(`Processing tile ${index}/${total} (row ${sliceInfo.row}, col ${sliceInfo.column})`);
+    } else {
+      this.exportProgress(run, `Processing tile ${index}/${total} (row ${sliceInfo.row}, col ${sliceInfo.column})`, (index - 1) / total * 100);
+    }
+    const chunkState = this.buildChunkState(baseState, sliceInfo, s);
     const items = this.buildTileFetchList(chunkState);
-    const normRange = this.getNormRangeFromInputs();
-    const results = await promiseAllInBatches((item) => this.fetchImage(item, chunkState), items, 200, 0);
+    const normRange = this.getNormRangeFromInputs(s);
+    const results = await promiseAllInBatches((item) => this.fetchImage(item, chunkState, s, !run.ui), items, 200, 0);
     const workerStates = this.prepareWorkerStates(results);
-    const output = await processor.combineImages(workerStates, this.getNormaliseModeValue(), normRange, undefined, this.getProcessOptions(chunkState)) as NormaliseResult<Float32Array>;
+    const output = await processor.combineImages(workerStates, this.getNormaliseModeValue(s), normRange, undefined, this.getProcessOptions(chunkState, true, {}, s)) as NormaliseResult<Float32Array>;
     this.updateStreamingSummary(summary, output);
-    const result = await this.saveChunkResult(output.data, chunkState, sliceInfo, useZip, targetTileWidth, targetTileHeight);
+    const result = await this.saveChunkResult(output.data, chunkState, sliceInfo, run, targetTileWidth, targetTileHeight);
     if (!result) {
       return null;
     }
-    const georef = this.buildGeoreferenceFiles(chunkState, result.filename);
-    if (!useZip) {
-      this.download(result.blob, result.filename);
+    const georef = this.buildGeoreferenceFiles(chunkState, result.filename, 0, 0, s);
+    await this.sendGeoreferenceFiles(run, georef, result.filename, sliceInfo);
+    if (run.ui && !useZip) {
       this.appendGeoreferenceLinks(georef);
     }
-    const allMaps = [...(output.maps ?? []), ...await this.rasterizeOsmFor(osmFeatures, chunkState)];
+    // Extra maps are only made for the button's export
+    const allMaps = run.ui ? [...(output.maps ?? []), ...await this.rasterizeOsmFor(osmFeatures, chunkState, s)] : [];
     const maps = allMaps.length
-      ? await this.encodeDerivedMaps(allMaps, chunkState, sliceInfo.width, sliceInfo.height, sliceInfo, targetTileWidth, targetTileHeight)
+      ? await this.encodeDerivedMaps(allMaps, chunkState, sliceInfo.width, sliceInfo.height, run, sliceInfo, targetTileWidth, targetTileHeight)
       : [];
     return {...result, georef, maps};
   }
 
-  isGeoTiff() : boolean {
-    return (this.inputs.outputformat?.val()?.toString() ?? '') === 'geotiff';
+  isGeoTiff(s : ExportSettings = this.exportSettings('outputformat')) : boolean {
+    return s.geoTiff;
   }
-  getNormaliseModeValue() : NormaliseMode {
+  getNormaliseModeValue(s : ExportSettings = this.exportSettings('outputformat', 'normmode')) : NormaliseMode {
     // GeoTIFFs always hold real heights in metres
-    if (this.isGeoTiff()) return NormaliseMode.Off;
-    const mode = parseInt(this.inputs.smartNormalisationControl?.val()?.toString() || '0', 10);
-    return mode as NormaliseMode;
+    return s.normaliseMode;
   }
 
-  hasManualNormRange() {
-    if (this.isGeoTiff()) return false;
-    return (this.inputs.normFrom?.val()?.toString() ?? '') !== '' && (this.inputs.normTo?.val()?.toString() ?? '') !== '';
+  hasManualNormRange(s : ExportSettings = this.exportSettings('outputformat', 'normfrom', 'normto')) {
+    return s.manualNormRange;
   }
 
-  getNormRangeFromInputs() : NormRange {
-    const norm : NormRange = {from: null, to: null};
-    if (this.isGeoTiff()) return norm;
-    const fromVal = this.inputs.normFrom?.val()?.toString() ?? '';
-    const toVal = this.inputs.normTo?.val()?.toString() ?? '';
-    if (fromVal !== '') {
-      norm.from = parseFloat(fromVal);
-    }
-    if (toVal !== '') {
-      norm.to = parseFloat(toVal);
-    }
-    return norm;
+  getNormRangeFromInputs(s : ExportSettings = this.exportSettings('outputformat', 'normfrom', 'normto')) : NormRange {
+    return {...s.normRange};
   }
 
   buildTileFetchList(state: ConfigState) : TileCoords[] {
@@ -4966,9 +4980,9 @@ export default class App {
     summary.maxAfter = Math.max(summary.maxAfter, output.maxAfter);
   }
 
-  async saveChunkResult(data: Float32Array, state: ConfigState, sliceInfo: TileSliceInfo, useZip: boolean, targetWidth?: number, targetHeight?: number) {
-    const formatSelection = this.inputs.outputformat?.val()?.toString() ?? 'png16';
-    const pad = this.shouldPadTiles();
+  async saveChunkResult(data: Float32Array, state: ConfigState, sliceInfo: TileSliceInfo, run: HeightmapRun, targetWidth?: number, targetHeight?: number) {
+    const formatSelection = run.s.outputFormat;
+    const pad = this.shouldPadTiles(run.s);
     const finalWidth = (pad && targetWidth) ? targetWidth : sliceInfo.width;
     const finalHeight = (pad && targetHeight) ? targetHeight : sliceInfo.height;
     let finalData = data;
@@ -4981,16 +4995,16 @@ export default class App {
     const paddedState = {...state, width: finalWidth, height: finalHeight};
     const paddedSlice = {...sliceInfo, width: finalWidth, height: finalHeight};
     if (formatSelection === 'geotiff') {
-      return this.saveOutputGeoTiff(finalData, paddedState, paddedSlice, {skipDownload: true});
+      return this.saveOutputGeoTiff(finalData, paddedState, run, paddedSlice);
     }
     if (formatSelection === 'exr16' || formatSelection === 'exr32') {
       const pixelType = formatSelection === 'exr16' ? ExrPixelType.Half : ExrPixelType.Float;
-      return this.saveOutputExr(finalData, paddedState, pixelType, paddedSlice, {skipDownload: true});
+      return this.saveOutputExr(finalData, paddedState, pixelType, run, paddedSlice);
     }
-    return this.saveOutputPng(finalData, paddedState, paddedSlice, {suppressPreview: true, skipDownload: true});
+    return this.saveOutputPng(finalData, paddedState, run, paddedSlice, {suppressPreview: true});
   }
 
-  buildChunkState(baseState: ConfigState, sliceInfo: TileSliceInfo) : ConfigState {
+  buildChunkState(baseState: ConfigState, sliceInfo: TileSliceInfo, s : ExportSettings = this.exportSettings('elevsource')) : ConfigState {
     const tilePerPixelX = baseState.widthInTiles / baseState.width;
     const tilePerPixelY = baseState.heightInTiles / baseState.height;
     const chunkWidthInTiles = sliceInfo.width * tilePerPixelX;
@@ -5024,54 +5038,18 @@ export default class App {
     chunkState.starty = clamp(Math.floor(minTileY), baseState.min.y, baseState.max.y);
     chunkState.endy = clamp(Math.floor(maxTileY), baseState.min.y, baseState.max.y);
     chunkState.phys = {
-      width: this.getDistanceBetweenLatLngs(topLeft, {latitude: topLeft.latitude, longitude: bottomRight.longitude}),
-      height: this.getDistanceBetweenLatLngs(topLeft, {latitude: bottomRight.latitude, longitude: topLeft.longitude})
+      width: this.getDistanceBetweenLatLngs(topLeft, {latitude: topLeft.latitude, longitude: bottomRight.longitude}, s),
+      height: this.getDistanceBetweenLatLngs(topLeft, {latitude: bottomRight.latitude, longitude: topLeft.longitude}, s)
     };
     return chunkState;
   }
 
   getTileSliceInfos(state: ConfigState, config: TileExportConfig) : TileSliceInfo[] {
-    const columnSegments = this.buildSegments(state.width, config.tileWidth, config.tilesX);
-    const rowSegments = this.buildSegments(state.height, config.tileHeight, config.tilesY);
-    const totalColumns = columnSegments.length || 1;
-    const totalRows = rowSegments.length || 1;
-    const slices : TileSliceInfo[] = [];
-    rowSegments.forEach((rowSeg, rowIdx) => {
-      columnSegments.forEach((colSeg, colIdx) => {
-        slices.push({
-          width: colSeg.size,
-          height: rowSeg.size,
-          startX: colSeg.start,
-          startY: rowSeg.start,
-          row: rowIdx + 1,
-          column: colIdx + 1,
-          totalRows,
-          totalColumns
-        });
-      });
-    });
-    return slices;
+    return tileSliceInfos(state.width, state.height, config);
   }
 
   buildSegments(total: number, requestedStep: number, maxSegments: number) {
-    const segments : {start: number, size: number}[] = [];
-    const step = Math.max(1, Math.floor(requestedStep));
-    if (step <= 0 || total <= 0) {
-      return segments;
-    }
-    let consumed = 0;
-    let index = 0;
-    while (consumed < total && index < Math.max(1, maxSegments)) {
-      const remaining = total - consumed;
-      const size = Math.min(step, remaining);
-      segments.push({start: consumed, size});
-      consumed += size;
-      index++;
-    }
-    if (!segments.length) {
-      segments.push({start: 0, size: total});
-    }
-    return segments;
+    return buildSegments(total, requestedStep, maxSegments);
   }
   generateAlbedo() {
     this.els.generateAlbedo.prop('disabled', true);
@@ -5373,59 +5351,70 @@ export default class App {
     setTimeout(() => errEl.slideUp(), 15000);
     errEl.find('.delete').on('click touchend', () => errEl.slideUp());
   }
-  async generateOutput(states : TileLoadState[], outState? : ConfigState, area : AreaPlan = {}) {
-    return this.generateOutputUsingWorker(states, outState, area);
+  async generateOutput(states : TileLoadState[], outState : ConfigState | undefined, area : AreaPlan, run : HeightmapRun) {
+    return this.generateOutputUsingWorker(states, outState, area, run);
   }
-  async generateOutputUsingWorker(states : TileLoadState[], outState? : ConfigState, area : AreaPlan = {}) {
-    const norm = this.getNormRangeFromInputs();
+  async generateOutputUsingWorker(states : TileLoadState[], outState : ConfigState | undefined, area : AreaPlan, run : HeightmapRun) {
+    const s = run.s;
+    const norm = this.getNormRangeFromInputs(s);
     const progressHandler = Comlink.proxy((update: ProcessorProgressUpdate) => {
-      this.updateProcessingProgress(update);
+      this.updateProcessingProgress(update, run);
     });
     const target = (outState ?? states[0]) as TileLoadState;
-    this.showProcessingProgress('Waiting for OpenStreetMap…', 0);
-    const features = await this.pendingOsm;
+    this.exportProgress(run, 'Waiting for OpenStreetMap…', 0);
+    const features = await this.exportOsmFeatures(run, target);
     //@ts-ignore
     let output : NormaliseResult<Float32Array>;
     try {
-      const terrain = this.terrainOpsFor(target, 'heightmap', features);
-      if (this.wantsTrees()) {
-        this.showProcessingProgress('Downloading tree data…', 0);
-        const settings = this.getTreeSettings();
+      const terrain = this.terrainOpsFor(target, 'heightmap', features, s);
+      if (this.wantsTrees(s)) {
+        this.exportProgress(run, 'Downloading tree data…', 0);
+        const settings = this.getTreeSettings(s);
         try {
-          const rasters = await this.treeRastersFor(target, settings, (message, fraction) => this.showProcessingProgress(message, Math.round(fraction * 100)));
+          const rasters = await this.treeRastersFor(target, settings, (message, fraction) => this.exportProgress(run, message, Math.round(fraction * 100)), s);
           if (rasters.length) terrain.trees = {settings, rasters};
-          else this.displayError({text: 'No tree data was found for this area, so the treemap was skipped.'}, 'trees/no-data');
+          else if (run.ui) this.displayError({text: 'No tree data was found for this area, so the treemap was skipped.'}, 'trees/no-data');
         } catch (e) {
           console.error('Tree data failed', e);
-          this.displayError({text: 'The tree data could not be downloaded, so the treemap was skipped. Please try again.'}, `trees/${exportFailureType(e)}`);
+          if (run.ui) this.displayError({text: 'The tree data could not be downloaded, so the treemap was skipped. Please try again.'}, `trees/${exportFailureType(e)}`);
         }
       }
-      const options = this.getProcessOptions(target, true, {area, terrain});
+      const options = this.getProcessOptions(target, true, {area, terrain}, s);
       //@ts-ignore
-      output = await processor.combineImages(states, this.getNormaliseModeValue(), norm, progressHandler, options) as NormaliseResult<Float32Array>;
+      output = await processor.combineImages(states, this.getNormaliseModeValue(s), norm, progressHandler, options) as NormaliseResult<Float32Array>;
     } finally {
-      this.hideProcessingProgress();
+      if (run.ui) this.hideProcessingProgress();
     }
-    this.lastExtras = output.extras ?? null;
-    this.displayHeightData(output, target);
-    const saved = await this.saveOutput(output.data, [target]);
-    if (features && this.getOsmLayerIds().length) this.showProcessingProgress('Drawing OpenStreetMap layers…', 100);
-    const maps = [...(output.maps ?? []), ...await this.rasterizeOsmFor(features, target)];
+    run.summary.width = output.width ?? Math.round(target.width);
+    run.summary.height = output.height ?? Math.round(target.height);
+    run.summary.minHeight = output.minBefore;
+    run.summary.maxHeight = output.maxBefore;
+    if (run.ui) {
+      this.lastExtras = output.extras ?? null;
+      this.displayHeightData(output, target, s);
+    }
+    const saved = await this.saveOutput(output.data, [target], run);
+    // Extra maps, extras and the results panel are only for the button's export
+    if (!run.ui) {
+      return saved;
+    }
+    if (features && this.getOsmLayerIds(s).length) this.showProcessingProgress('Drawing OpenStreetMap layers…', 100);
+    const maps = [...(output.maps ?? []), ...await this.rasterizeOsmFor(features, target, s)];
     this.hideProcessingProgress();
     if (maps.length) {
-      await this.saveDerivedMaps(maps, target);
+      await this.saveDerivedMaps(maps, target, run);
     }
-    await this.deliverExtras(output.extras, target);
+    await this.deliverExtras(output.extras, target, s);
     if (features) {
       this.els.outputImage.append($('<p class="elevation-note">').html(osmAttribution));
     }
-    this.appendImportScripts(target, output.minBefore, output.maxBefore);
+    this.appendImportScripts(target, output.minBefore, output.maxBefore, run);
     this.showResults();
-    this.exportFinished('heightmap', target.width * target.height);
+    this.exportFinished('heightmap', target.width * target.height, s);
     return saved;
   }
   /** Splines, scatter files and notes from the pipeline: one zip plus individual links. */
-  async deliverExtras(extras : PipelineExtras | undefined, state : ConfigState) {
+  async deliverExtras(extras : PipelineExtras | undefined, state : ConfigState, s : ExportSettings = this.exportSettings('rotation', 'sealevel')) {
     if (!extras) return;
     const lines : string[] = [];
     if (extras.seamAdjust !== undefined) lines.push(`Seamless: heights adjusted by up to ${localFormatNumber(extras.seamAdjust, 1)} m to make the edges meet. Absolute heights near the edges are no longer exact.`);
@@ -5439,8 +5428,8 @@ export default class App {
       lines.push(`Treemap: ${t.count.toLocaleString()} trees${t.capped ? ' (capped)' : ''} (${t.conifers.toLocaleString()} conifer, ${t.broadleaf.toLocaleString()} broadleaf; ${t.detected.toLocaleString()} found in canopy heights, ${t.scattered.toLocaleString()} scattered through tree cover). Trees cover ${(t.cover * 100).toFixed(t.cover < 0.1 ? 1 : 0)}% of the area. Data: ${t.sources.join(' + ')}. Saved as trees_density, trees_conifer, trees_broadleaf${t.detected ? ' and trees_canopy_height_0-51m (value ÷ 5 = metres)' : ''} maps plus a CSV and Blender/Unreal scripts. Please credit the tree data (see License Info).`);
     }
     if (extras.sunlight) lines.push(`Sunlight map: ${localFormatNumber(extras.sunlight.min, 0)} to ${localFormatNumber(extras.sunlight.max, 0)} kWh/m² a year (clear sky), white = sunniest.`);
-    if (this.getRotation()) lines.push(`Rotated ${Math.round(this.getRotation())}° clockwise. World files include the rotation; GeoTIFFs don't, so use the PNG with its .pgw in GIS.`);
-    if (this.getSeaLevel()) lines.push(`Sea level moved ${this.getSeaLevel() > 0 ? 'up' : 'down'} ${Math.abs(this.getSeaLevel())} m: 0 m in these files is the new sea level.`);
+    if (this.getRotation(s)) lines.push(`Rotated ${Math.round(this.getRotation(s))}° clockwise. World files include the rotation; GeoTIFFs don't, so use the PNG with its .pgw in GIS.`);
+    if (this.getSeaLevel(s)) lines.push(`Sea level moved ${this.getSeaLevel(s) > 0 ? 'up' : 'down'} ${Math.abs(this.getSeaLevel(s))} m: 0 m in these files is the new sea level.`);
     for (const line of lines) this.els.outputText.append($('<p class="extras-note">').text(line));
     const files = extras.files ?? [];
     if (!files.length) return;
@@ -5462,19 +5451,19 @@ export default class App {
     this.els.outputImage.append(p);
   }
   /** Encode the extra maps for a full (unsliced) export, splitting them into tiles when tiling is on. */
-  async saveDerivedMaps(maps : DerivedMap[], state : ConfigState) {
-    const config = this.getTileExportConfig(state.width, state.height);
+  async saveDerivedMaps(maps : DerivedMap[], state : ConfigState, run : HeightmapRun) {
+    const config = this.getTileExportConfig(state.width, state.height, run.s);
     const files : {filename: string, blob: Blob}[] = [];
     if (!config.enabled || (config.tilesX === 1 && config.tilesY === 1)) {
-      files.push(...await this.encodeDerivedMaps(maps, state, state.width, state.height));
+      files.push(...await this.encodeDerivedMaps(maps, state, state.width, state.height, run));
     } else {
-      const pad = this.shouldPadTiles();
+      const pad = this.shouldPadTiles(run.s);
       for (const tile of this.getTileLayout(state.width, state.height, config)) {
         const tileMaps = maps.map(map => ({
           ...map,
           data: App.cropChannels(map.data, state.width, map.channels, tile.startX, tile.startY, tile.width, tile.height),
         }));
-        files.push(...await this.encodeDerivedMaps(tileMaps, state, tile.width, tile.height, tile,
+        files.push(...await this.encodeDerivedMaps(tileMaps, state, tile.width, tile.height, run, tile,
           pad ? config.tileWidth : undefined, pad ? config.tileHeight : undefined));
       }
     }
@@ -5489,12 +5478,12 @@ export default class App {
     return out;
   }
   /** Encode maps as 8-bit PNGs, padding to the tile size if asked (matching padded heightmap tiles). */
-  async encodeDerivedMaps(maps : DerivedMap[], state : ConfigState, width : number, height : number, tileInfo? : TileSliceInfo, padWidth? : number, padHeight? : number) {
+  async encodeDerivedMaps(maps : DerivedMap[], state : ConfigState, width : number, height : number, run : HeightmapRun, tileInfo? : TileSliceInfo, padWidth? : number, padHeight? : number) {
     const outW = padWidth && padWidth > width ? padWidth : width;
     const outH = padHeight && padHeight > height ? padHeight : height;
     // Same base name as the matching heightmap file, so they sort together
     const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs({...state, width: outW, height: outH}));
-    const suffix = this.buildTileSuffix(tileInfo);
+    const suffix = this.buildTileSuffix(tileInfo, run.s);
     const files : {filename: string, blob: Blob}[] = [];
     for (const map of maps) {
       let data = map.data;
@@ -5506,7 +5495,7 @@ export default class App {
       }
       const png = await App.encodeToPng([data], outW, outH, map.channels, 0, 8);
       files.push({filename: `${base}_${map.name}${suffix}.png`, blob: new Blob([png], {type: 'image/png'})});
-      this.exportedMapFiles.push(`${base}_${map.name}${suffix}.png`);
+      run.mapFiles.push(`${base}_${map.name}${suffix}.png`);
       await this.maybeYieldUi();
     }
     return files;
@@ -5533,7 +5522,7 @@ export default class App {
     }
     this.els.outputImage.append(list);
   }
-  displayHeightData(output : NormaliseResult<Float32Array>, state: TileLoadState) {
+  displayHeightData(output : NormaliseResult<Float32Array>, state: TileLoadState, s : ExportSettings = this.exportSettings()) {
     const fmt = this.meterFormatter;
     const range = output.maxBefore - output.minBefore;
     const unrealZscaleFactor = 0.001953125;
@@ -5549,11 +5538,11 @@ export default class App {
     <p>i.e. if you printed this 100mm wide, it would have to be <code>${localFormatNumber(range/state.phys.width * 100, 3)}</code>mm tall to be physically accurate</p>
     <p>Projection: <code>EPSG:3857</code> (Web Mercator). See "Bounds &amp; projection" above for the extent to georeference in QGIS/GIS tools.</p>
     `;
-    const detail = this.describeElevationDetail(state.latitude, state.zoom);
+    const detail = this.describeElevationDetail(state.latitude, state.zoom, s);
     if (detail) {
-      txt += `<p>${detail}</p><p class="elevation-note">${this.getElevationSource().attributionHtml}</p>`;
+      txt += `<p>${detail}</p><p class="elevation-note">${this.getElevationSource(s).attributionHtml}</p>`;
     }
-    const tiling = this.getTileExportConfig(state.width, state.height);
+    const tiling = this.getTileExportConfig(state.width, state.height, s);
     if (tiling.enabled) {
       const totalTiles = tiling.tilesX * tiling.tilesY;
       const approxWidth = Math.min(tiling.tileWidth, state.width);
@@ -5562,161 +5551,95 @@ export default class App {
     }
     this.els.outputText.html(txt);
   }
-  async saveOutput(output : Float32Array, states : TileLoadState[]) {
-    const config = this.getTileExportConfig(states[0].width, states[0].height);
+  async saveOutput(output : Float32Array, states : TileLoadState[], run : HeightmapRun) {
+    const config = this.getTileExportConfig(states[0].width, states[0].height, run.s);
     if (!config.enabled || (config.tilesX === 1 && config.tilesY === 1)) {
-      return this.saveSingleOutput(output, states);
+      return this.saveSingleOutput(output, states, run);
     }
-    return this.saveTiledOutputs(output, states, config);
+    return this.saveTiledOutputs(output, states, config, run);
   }
 
-  async saveSingleOutput(output : Float32Array, states : TileLoadState[]) {
-    const formatSelection = this.inputs.outputformat?.val()?.toString() ?? 'png16';
+  async saveSingleOutput(output : Float32Array, states : TileLoadState[], run : HeightmapRun) {
+    const formatSelection = run.s.outputFormat;
     let result : {blob: Blob, filename: string};
     if (formatSelection === 'geotiff') {
-      result = await this.saveOutputGeoTiff(output, states);
+      result = await this.saveOutputGeoTiff(output, states, run);
     } else if (formatSelection === 'exr16' || formatSelection === 'exr32') {
       const pixelType = formatSelection === 'exr16' ? ExrPixelType.Half : ExrPixelType.Float;
-      result = await this.saveOutputExr(output, states, pixelType);
+      result = await this.saveOutputExr(output, states, pixelType, run);
     } else {
-      result = await this.saveOutputPng(output, states);
+      result = await this.saveOutputPng(output, states, run);
     }
-    this.appendGeoreferenceLinks(this.buildGeoreferenceFiles(states[0], result.filename));
+    const georef = this.buildGeoreferenceFiles(states[0], result.filename, 0, 0, run.s);
+    await this.sendGeoreferenceFiles(run, georef, result.filename);
+    if (run.ui) this.appendGeoreferenceLinks(georef);
     return result;
   }
 
-  async saveTiledOutputs(output : Float32Array, states : TileLoadState[], config: TileExportConfig) {
-    const slices = this.sliceOutputIntoTiles(output, states[0], config);
-    if (!slices.length) {
-      return this.saveSingleOutput(output, states);
+  async saveTiledOutputs(output : Float32Array, states : TileLoadState[], config: TileExportConfig, run : HeightmapRun) {
+    const layout = this.getTileLayout(states[0].width, states[0].height, config);
+    if (!layout.length) {
+      return this.saveSingleOutput(output, states, run);
     }
-    const formatSelection = this.inputs.outputformat?.val()?.toString() ?? 'png16';
-    const useZip = this.shouldZipTiles(slices.length);
-    if (useZip) {
-      const zip = new JSZip();
-      const encodePromises = slices.map((slice : TileSlice) => {
-        const tileState = {...states[0], width: slice.width, height: slice.height};
-        if (formatSelection === 'geotiff') {
-          return this.saveOutputGeoTiff(slice.data, tileState, slice, {skipDownload: true});
-        }
-        if (formatSelection === 'exr16' || formatSelection === 'exr32') {
-          const pixelType = formatSelection === 'exr16' ? ExrPixelType.Half : ExrPixelType.Float;
-          return this.saveOutputExr(slice.data, tileState, pixelType, slice, {skipDownload: true});
-        }
-        return this.saveOutputPng(slice.data, tileState, slice, {suppressPreview: true, skipDownload: true});
-      });
-      const results = await Promise.all(encodePromises);
-      results.forEach((result, i) => {
+    const formatSelection = run.s.outputFormat;
+    const useZip = this.shouldZipTiles(layout.length, run.s);
+    const pad = this.shouldPadTiles(run.s);
+    const zip = useZip && run.ui ? new JSZip() : null;
+    const geoFiles : {filename: string, blob: Blob}[] = [];
+    // One tile at a time, each handed on as soon as it is encoded, so only one tile's copy is in memory
+    for (const tile of layout) {
+      const slice = sliceTile(output, states[0].width, tile, config, pad);
+      const tileState = {...states[0], width: slice.width, height: slice.height};
+      let result : {blob: Blob, filename: string};
+      if (formatSelection === 'geotiff') {
+        result = await this.saveOutputGeoTiff(slice.data, tileState, run, slice);
+      } else if (formatSelection === 'exr16' || formatSelection === 'exr32') {
+        const pixelType = formatSelection === 'exr16' ? ExrPixelType.Half : ExrPixelType.Float;
+        result = await this.saveOutputExr(slice.data, tileState, pixelType, run, slice);
+      } else {
+        result = await this.saveOutputPng(slice.data, tileState, run, slice, {suppressPreview: true});
+      }
+      const georef = this.buildGeoreferenceFiles(states[0], result.filename, slice.startX, slice.startY, run.s);
+      await this.sendGeoreferenceFiles(run, georef, result.filename, slice);
+      if (zip) {
         zip.file(result.filename, result.blob);
-        for (const geo of this.buildGeoreferenceFiles(states[0], result.filename, slices[i].startX, slices[i].startY)) {
+        for (const geo of georef) {
           zip.file(geo.filename, geo.blob);
         }
-      });
+      } else if (run.ui) {
+        geoFiles.push(...georef);
+      }
+    }
+    if (!run.ui) {
+      return;
+    }
+    if (zip) {
       const zipBlob = await zip.generateAsync({type: 'blob'});
       const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(states[0]));
       const zipFilename = `${base}_heightmap.zip`;
       this.download(zipBlob, zipFilename);
-      this.els.outputImage.prepend($('<p>').text(`Saved ${slices.length} tiled files as ${zipFilename}.`));
+      this.els.outputImage.prepend($('<p>').text(`Saved ${layout.length} tiled files as ${zipFilename}.`));
     } else {
-      const encodePromises = slices.map((slice : TileSlice) => {
-        const tileState = {...states[0], width: slice.width, height: slice.height};
-        if (formatSelection === 'geotiff') {
-          return this.saveOutputGeoTiff(slice.data, tileState, slice, {skipDownload: true});
-        }
-        if (formatSelection === 'exr16' || formatSelection === 'exr32') {
-          const pixelType = formatSelection === 'exr16' ? ExrPixelType.Half : ExrPixelType.Float;
-          return this.saveOutputExr(slice.data, tileState, pixelType, slice, {skipDownload: true});
-        }
-        return this.saveOutputPng(slice.data, tileState, slice, {suppressPreview: true, skipDownload: true});
-      });
-      const results = await Promise.all(encodePromises);
-      const geoFiles : {filename: string, blob: Blob}[] = [];
-      results.forEach((result, i) => {
-        this.download(result.blob, result.filename);
-        geoFiles.push(...this.buildGeoreferenceFiles(states[0], result.filename, slices[i].startX, slices[i].startY));
-      });
       this.appendGeoreferenceLinks(geoFiles);
-      this.els.outputImage.prepend($('<p>').text(`Saved ${slices.length} tiled files.`));
+      this.els.outputImage.prepend($('<p>').text(`Saved ${layout.length} tiled files.`));
     }
   }
 
   /** Where each tile sits in the full image. Width/height are the unpadded sizes. */
   getTileLayout(totalWidth : number, totalHeight : number, config : TileExportConfig) : TileSliceInfo[] {
-    const layout : TileSliceInfo[] = [];
-    const stepX = Math.max(1, Math.floor(config.tileWidth));
-    const stepY = Math.max(1, Math.floor(config.tileHeight));
-    for (let row = 0; row < config.tilesY; row++) {
-      const startY = row * stepY;
-      if (startY >= totalHeight) {
-        break;
-      }
-      for (let column = 0; column < config.tilesX; column++) {
-        const startX = column * stepX;
-        if (startX >= totalWidth) {
-          break;
-        }
-        layout.push({
-          width: Math.min(stepX, totalWidth - startX),
-          height: Math.min(stepY, totalHeight - startY),
-          startX,
-          startY,
-          row: row + 1,
-          column: column + 1,
-          totalRows: config.tilesY,
-          totalColumns: config.tilesX
-        });
-      }
-    }
-    return layout;
-  }
-  sliceOutputIntoTiles(output : Float32Array, state : TileLoadState, config : TileExportConfig) : TileSlice[] {
-    const totalWidth = state.width;
-    const pad = this.shouldPadTiles();
-    const stepX = Math.max(1, Math.floor(config.tileWidth));
-    const stepY = Math.max(1, Math.floor(config.tileHeight));
-    return this.getTileLayout(state.width, state.height, config).map(tile => {
-      const tileWidth = pad ? stepX : tile.width;
-      const tileHeight = pad ? stepY : tile.height;
-      const tileData = new Float32Array(tileWidth * tileHeight);
-      for (let y = 0; y < tile.height; y++) {
-        const srcStart = (tile.startY + y) * totalWidth + tile.startX;
-        tileData.set(output.subarray(srcStart, srcStart + tile.width), y * tileWidth);
-      }
-      return {...tile, data: tileData, width: tileWidth, height: tileHeight};
-    });
+    return tileLayout(totalWidth, totalHeight, config);
   }
 
-  buildTileSuffix(tileInfo?: TileSlice | TileSliceInfo) : string {
-    if (!tileInfo) {
-      return '';
-    }
-    const useUnreal = this.shouldUseUnrealNaming();
-    const rowDigits = Math.max(2, tileInfo.totalRows.toString().length);
-    const colDigits = Math.max(2, tileInfo.totalColumns.toString().length);
-    const col0 = tileInfo.column - 1;
-    const row0 = tileInfo.row - 1;
-    if (useUnreal) {
-      return `_x${this.padNumber(col0, colDigits)}_y${this.padNumber(row0, rowDigits)}`;
-    }
-    return `_tile_${this.padNumber(row0, rowDigits)}_${this.padNumber(col0, colDigits)}`;
+  buildTileSuffix(tileInfo?: TileSlice | TileSliceInfo, s : ExportSettings = this.exportSettings('tileunrealname')) : string {
+    return tileSuffix(tileInfo, this.shouldUseUnrealNaming(s));
   }
 
   padNumber(value : number, digits : number) : string {
-    let str = Math.max(0, Math.floor(value)).toString();
-    while (str.length < digits) {
-      str = '0' + str;
-    }
-    return str;
+    return padNumber(value, digits);
   }
 
   getFilenameArgs(state: ConfigState) {
-    return {
-      lat: state.latitude.toFixed(3).toString().replace(".",'_'),
-      lng: state.longitude.toFixed(3).toString().replace(".",'_'),
-      zoom: state.zoom,
-      w: state.width,
-      h: state.height,
-    };
+    return filenameArgs(state);
   }
 
   getOutputState(stateOrStates: TileLoadState[] | TileLoadState | ConfigState) : ConfigState {
@@ -5726,41 +5649,31 @@ export default class App {
     return stateOrStates;
   }
 
-  async saveOutputPng(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, tileInfo?: TileSlice | TileSliceInfo, options: {suppressPreview?: boolean, skipDownload?: boolean} = {}) {
+  async saveOutputPng(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, run : HeightmapRun, tileInfo?: TileSlice | TileSliceInfo, options: {suppressPreview?: boolean} = {}) {
     const state = this.getOutputState(stateOrStates);
-    const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
-    const suffix = this.buildTileSuffix(tileInfo);
-    const useUnreal = this.shouldUseUnrealNaming();
-    const formatLabel = useUnreal ? '' : '_16bit';
-    const fn = `${base}${formatLabel}${suffix}.png`;
-    this.recordHeightmapFile(fn, state, tileInfo);
-    return App.encodeToPng([PNG.Float32ArrayToPng16Bit(output)], state.width, state.height, 1, 0, 16).then(a => {
-      const blob = new Blob( [ a ] );
-      if (!options.suppressPreview) {
-        const url = URL.createObjectURL( blob );
-        const img : HTMLImageElement = new Image();
-        img.src = url;
-        img.onload = e => URL.revokeObjectURL( url );
-        this.els.outputImage.append(img);
-      } else {
-        this.els.outputImage.append($('<p>').text(`Saved ${fn}`));
-      }
-      if (!options.skipDownload) {
-        this.download(blob, fn);
-      }
-      return {blob, filename: fn};
-    });
+    const fn = heightmapFilename(state, 'png16', this.shouldUseUnrealNaming(run.s), this.buildTileSuffix(tileInfo, run.s));
+    this.recordHeightmapFile(fn, state, run, tileInfo);
+    const a = await App.encodeToPng([PNG.Float32ArrayToPng16Bit(output)], state.width, state.height, 1, 0, 16);
+    const blob = new Blob( [ a ] );
+    if (run.ui && !options.suppressPreview) {
+      const url = URL.createObjectURL( blob );
+      const img : HTMLImageElement = new Image();
+      img.src = url;
+      img.onload = e => URL.revokeObjectURL( url );
+      this.els.outputImage.append(img);
+    } else if (run.ui) {
+      this.els.outputImage.append($('<p>').text(`Saved ${fn}`));
+    }
+    await this.sendHeightmapFile(run, blob, fn, tileInfo);
+    return {blob, filename: fn};
   }
 
-  async saveOutputExr(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, pixelType: ExrPixelType, tileInfo?: TileSlice | TileSliceInfo, options: {skipDownload?: boolean} = {}) {
+  async saveOutputExr(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, pixelType: ExrPixelType, run : HeightmapRun, tileInfo?: TileSlice | TileSliceInfo) {
     const state = this.getOutputState(stateOrStates);
-    const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
-    const bitSuffix = pixelType === ExrPixelType.Half ? '16bit' : '32bit';
-    const suffix = this.buildTileSuffix(tileInfo);
-    const fn = `${base}_${bitSuffix}${suffix}.exr`;
-    this.recordHeightmapFile(fn, state, tileInfo);
+    const fn = heightmapFilename(state, pixelType === ExrPixelType.Half ? 'exr16' : 'exr32', this.shouldUseUnrealNaming(run.s), this.buildTileSuffix(tileInfo, run.s));
+    this.recordHeightmapFile(fn, state, run, tileInfo);
     // With normalisation off (and no manual range) the samples are metres; otherwise 0–65535.
-    const inMetres = this.getNormaliseModeValue() === NormaliseMode.Off && !this.hasManualNormRange();
+    const inMetres = this.getNormaliseModeValue(run.s) === NormaliseMode.Off && !this.hasManualNormRange(run.s);
     const exrData = mapHeightSamplesToExr(output, inMetres ? 'metres' : 'normalised');
     const exrBuffer = encodeExr({
       width: state.width,
@@ -5771,18 +5684,15 @@ export default class App {
     const safeBuffer = exrBuffer.buffer as ArrayBuffer;
     const blob = new Blob([safeBuffer], {type: 'application/octet-stream'});
     const bitLabel = pixelType === ExrPixelType.Half ? '16-bit float' : '32-bit float';
-    this.els.outputImage.append($('<p>').text(`Saved ${fn} (${bitLabel} OpenEXR).`));
-    if (!options.skipDownload) {
-      this.download(blob, fn);
-    }
+    if (run.ui) this.els.outputImage.append($('<p>').text(`Saved ${fn} (${bitLabel} OpenEXR).`));
+    await this.sendHeightmapFile(run, blob, fn, tileInfo);
     return {blob, filename: fn};
   }
 
-  async saveOutputGeoTiff(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, tileInfo?: TileSlice | TileSliceInfo, options: {skipDownload?: boolean} = {}) {
+  async saveOutputGeoTiff(output : Float32Array, stateOrStates : TileLoadState[] | TileLoadState | ConfigState, run : HeightmapRun, tileInfo?: TileSlice | TileSliceInfo) {
     const state = this.getOutputState(stateOrStates);
-    const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
-    const fn = `${base}_metres${this.buildTileSuffix(tileInfo)}.tif`;
-    this.recordHeightmapFile(fn, state, tileInfo);
+    const fn = heightmapFilename(state, 'geotiff', this.shouldUseUnrealNaming(run.s), this.buildTileSuffix(tileInfo, run.s));
+    this.recordHeightmapFile(fn, state, run, tileInfo);
     const origin = this.georeferenceOrigin(state, tileInfo?.startX ?? 0, tileInfo?.startY ?? 0);
     const buffer = encodeGeoTiff({
       width: state.width,
@@ -5792,10 +5702,8 @@ export default class App {
       compress: true,
     });
     const blob = new Blob([buffer], {type: 'image/tiff'});
-    this.els.outputImage.append($('<p>').text(`Saved ${fn} (32-bit float GeoTIFF, metres, EPSG:3857).`));
-    if (!options.skipDownload) {
-      this.download(blob, fn);
-    }
+    if (run.ui) this.els.outputImage.append($('<p>').text(`Saved ${fn} (32-bit float GeoTIFF, metres, EPSG:3857).`));
+    await this.sendHeightmapFile(run, blob, fn, tileInfo);
     return {blob, filename: fn};
   }
   /** Top-left corner and pixel size of an export (or a tile of it) in EPSG:3857 metres. */
@@ -5820,9 +5728,9 @@ export default class App {
    * The extent is derived from the exact slippy-map tile coordinates the image was stitched from;
    * one output pixel is 1/256 of a tile at state.z. startX/startY offset into the image for tiles.
    */
-  buildGeoreferenceFiles(state : ConfigState, imageFilename : string, startX : number = 0, startY : number = 0) : {filename: string, blob: Blob}[] {
+  buildGeoreferenceFiles(state : ConfigState, imageFilename : string, startX : number = 0, startY : number = 0, s : ExportSettings = this.exportSettings('elevsource', 'rotation')) : {filename: string, blob: Blob}[] {
     // GeoTIFFs carry their own georeferencing; EPSG:3857 only describes Earth
-    if (/\.tiff?$/i.test(imageFilename) || this.getBody() !== 'earth') {
+    if (/\.tiff?$/i.test(imageFilename) || this.getBody(s) !== 'earth') {
       return [];
     }
     const earthCircumference = 2 * Math.PI * 6378137;
@@ -5835,7 +5743,7 @@ export default class App {
     const top = originShift - topTileY * tileSizeMetres - startY * pixelSize;
     // World file: x pixel size, rotation terms, negative y pixel size, then the centre of the top-left pixel.
     let worldValues = [pixelSize, 0, 0, -pixelSize, left + pixelSize / 2, top - pixelSize / 2];
-    const rotation = this.getRotation();
+    const rotation = this.getRotation(s);
     if (rotation) {
       // Rotated grids: pixel (col, row) sits at the centre plus the rotated offset
       const r = rotation * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
@@ -5855,8 +5763,8 @@ export default class App {
     ];
   }
 
-  recordHeightmapFile(filename : string, state : ConfigState, tileInfo? : TileSlice | TileSliceInfo) {
-    this.exportedHeightmaps.push({
+  recordHeightmapFile(filename : string, state : ConfigState, run : HeightmapRun, tileInfo? : TileSlice | TileSliceInfo) {
+    run.heightmaps.push({
       file: filename,
       startX: tileInfo?.startX ?? 0,
       startY: tileInfo?.startY ?? 0,
@@ -5865,14 +5773,15 @@ export default class App {
     });
   }
   /** Blender/Unreal helper scripts for the export that just finished, as download links. */
-  appendImportScripts(state : ConfigState, minHeight : number, maxHeight : number) {
-    if (!(this.inputs.importScripts?.is(':checked') ?? true) || !this.exportedHeightmaps.length) {
+  appendImportScripts(state : ConfigState, minHeight : number, maxHeight : number, run : HeightmapRun) {
+    const s = run.s;
+    if (!s.importScripts || !run.heightmaps.length) {
       return;
     }
-    const formatSelection = this.inputs.outputformat?.val()?.toString() ?? 'png16';
+    const formatSelection = s.outputFormat;
     const fileFormat = formatSelection.startsWith('exr') ? 'exr' : formatSelection === 'geotiff' ? 'tif' : 'png';
-    const metres = fileFormat === 'tif' || (this.getNormaliseModeValue() === NormaliseMode.Off && !this.hasManualNormRange());
-    const norm = this.getNormRangeFromInputs();
+    const metres = fileFormat === 'tif' || (this.getNormaliseModeValue(s) === NormaliseMode.Off && !this.hasManualNormRange(s));
+    const norm = this.getNormRangeFromInputs(s);
     const lo = metres ? minHeight : (typeof norm.from === 'number' && typeof norm.to === 'number' ? norm.from : minHeight);
     const hi = metres ? maxHeight : (typeof norm.from === 'number' && typeof norm.to === 'number' ? norm.to : maxHeight);
     const base = format('{lat}_{lng}_{zoom}_{w}_{h}', this.getFilenameArgs(state));
@@ -5886,9 +5795,9 @@ export default class App {
       maxHeight: hi,
       encoding: metres ? 'metres' : 'normalised',
       format: fileFormat,
-      tiles: this.exportedHeightmaps,
-      albedoFile: `${base}_albedo_${this.activeLayerKey()}.png`,
-      extraFiles: this.exportedMapFiles,
+      tiles: run.heightmaps,
+      albedoFile: `${base}_albedo_${this.activeLayerKey(s)}.png`,
+      extraFiles: run.mapFiles,
     });
     const p = $('<p class="georefLinks">').text('Import helpers: ');
     files.forEach((file, i) => {
@@ -6004,11 +5913,15 @@ export default class App {
     this.els.processingProgressBar?.attr('value', `${Math.max(0, Math.min(100, percent))}`);
     this.els.processingProgressContainer?.show();
   }
-  updateProcessingProgress(update : ProcessorProgressUpdate) {
+  updateProcessingProgress(update : ProcessorProgressUpdate, run? : HeightmapRun) {
     const total = update.total || 1;
     const percent = Math.max(0, Math.min(100, (update.completed / total) * 100));
     const phase = update.phase === 'normalise' ? 'Normalising data' : update.phase === 'maps' ? 'Computing extra maps' : 'Stitching tiles';
-    this.showProcessingProgress(`${phase} (${Math.round(percent)}%)`, percent);
+    if (run) {
+      this.exportProgress(run, `${phase} (${Math.round(percent)}%)`, percent);
+    } else {
+      this.showProcessingProgress(`${phase} (${Math.round(percent)}%)`, percent);
+    }
   }
   hideProcessingProgress() {
     this.els.processingProgressContainer?.hide();
@@ -6020,16 +5933,16 @@ export default class App {
     this.tabs.show('results');
   }
   /** Thank the user for an export that worked, and point them at the right import guide. */
-  exportFinished(kind : ExportKind, pixels = 0) {
-    const size = this.getCurrentState();
-    const tiles = this.getTileExportConfig(size.width, size.height);
+  exportFinished(kind : ExportKind, pixels = 0, s : ExportSettings = this.exportSettings()) {
+    const size = this.getCurrentState(1, s);
+    const tiles = this.getTileExportConfig(size.width, size.height, s);
     exportFinished({
       kind,
-      format: this.inputs.outputformat?.val()?.toString(),
+      format: s.outputFormat,
       width: tiles.enabled ? tiles.tileWidth : size.width,
       height: tiles.enabled ? tiles.tileHeight : size.height,
-      unrealNaming: tiles.enabled && this.shouldUseUnrealNaming(),
-      normalMap: this.inputs.normalMap?.val()?.toString(),
+      unrealNaming: tiles.enabled && this.shouldUseUnrealNaming(s),
+      normalMap: s.derivedMaps.normal,
       meshFormat: this.getMeshFormat(),
     }, pixels);
   }
