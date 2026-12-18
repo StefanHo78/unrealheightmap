@@ -1,0 +1,8 @@
+{
+  "_hinweis": "Konfiguration für den doku-Skill (Endnutzer-Anleitungen unter docs_path). Angelegt 2026-12-18 mit den Standardwerten.",
+  "docs_path": "docs/features",
+  "language": "de",
+  "audience": "end-user",
+  "auto_suggest": true,
+  "version_source": "VERSION.txt"
+}

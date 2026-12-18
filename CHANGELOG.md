@@ -12,3 +12,4 @@
 - „Im Editor öffnen“ je gültiger Zeile: öffnet den Editor mit genau den Einstellungen der Zeile (gleiches Mapping über `parseHash`/`buildHash`, `lat`/`lng` auf 5 Nachkommastellen gerundet).
 - Refactoring der Exportpipeline: `runHeightmapExport` mit `ExportSettings`-Objekt (`src/export-settings.ts`, `src/heightmap-export.ts`) statt Lesen aus dem DOM. Button „Generate Heightmap“ und Batch nutzen dieselbe Pipeline; sichtbares Verhalten des Buttons unverändert (byte-gleiche Ausgaben gegen das Upstream-Original geprüft). Laufzustand je Export, Sperre gegen parallele Exporte; Kacheln ohne Streaming werden nacheinander statt parallel kodiert.
 - Dokumentation `docs/batch.md` (Bedienung, CSV-Format, Prüfungen, Dateinamen, Ausgabemodi, Protokoll, Grenzen).
+- Anleitung `docs/features/batch-modus-csv.md`: Schritt für Schritt durch den ersten Batch-Lauf, mit Bildern der Seitenleiste; Index `docs/features/INDEX.md`, Doku-Konfiguration `.doku-config.json`.
