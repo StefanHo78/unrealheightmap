@@ -14,7 +14,7 @@ const TurndownService = require('turndown');
 const {parse} = require('node-html-parser');
 
 const ROOT = path.resolve(__dirname, '..');
-const SITE = 'https://manticorp.github.io/unrealheightmap/';
+const SITE = 'https://stefanho78.github.io/unrealheightmap/'; // this fork's own address (original: manticorp.github.io)
 
 // Pages mirrored to Markdown, in the order they appear in llms-full.txt.
 const PAGES = [

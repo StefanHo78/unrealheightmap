@@ -36,8 +36,8 @@ describe('agent-facing docs', () => {
 
   test('llms.txt links only to files that exist', () => {
     const text = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
-    const base = 'https://manticorp.github.io/unrealheightmap/';
-    const local = allMatches(text, /\]\((https:\/\/manticorp\.github\.io\/unrealheightmap\/)([^)#]*)\)/g)
+    const base = 'https://stefanho78.github.io/unrealheightmap/';
+    const local = allMatches(text, /\]\((https:\/\/stefanho78\.github\.io\/unrealheightmap\/)([^)#]*)\)/g)
       .map(m => m[2])
       .filter(p => p !== '');
     expect(local.length).toBeGreaterThan(5);

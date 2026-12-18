@@ -1,5 +1,5 @@
 <!-- Generated from guide-3d-printing.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-3d-printing.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-3d-printing.html
 Title: 3D Printing Guide · 16/32 Bit Heightmap Generator
 Summary: Print real-world terrain: choosing area, size, height exaggeration and base thickness, then slicing in PrusaSlicer, Bambu Studio or Cura.
 

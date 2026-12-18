@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://manticorp.github.io/unrealheightmap/sitemap.xml
+Sitemap: https://stefanho78.github.io/unrealheightmap/sitemap.xml

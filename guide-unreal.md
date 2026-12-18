@@ -1,5 +1,5 @@
 <!-- Generated from guide-unreal.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-unreal.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-unreal.html
 Title: Unreal Engine Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Unreal Engine 5 landscapes at true scale: Z scale maths, tiled World Partition imports, weightmap layers, landscape materials, water and Nanite.
 
@@ -7,16 +7,16 @@ Summary: Import real-world heightmaps into Unreal Engine 5 landscapes at true sc
 
 This guide covers Unreal Engine 5.4 to 5.7. You'll get a landscape at true real-world scale and absolute height, with material layers driven by the exported masks. Where Epic's documentation doesn't cover a detail, the guide says so.
 
-1.  [Export settings](https://manticorp.github.io/unrealheightmap/guide-unreal.md#export)
-2.  [Creating the landscape](https://manticorp.github.io/unrealheightmap/guide-unreal.md#import)
-3.  [Getting the scale exactly right](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale)
-4.  [Big worlds: tiled import and World Partition](https://manticorp.github.io/unrealheightmap/guide-unreal.md#tiled)
-5.  [Material layers from the masks](https://manticorp.github.io/unrealheightmap/guide-unreal.md#layers)
-6.  [A starter landscape material](https://manticorp.github.io/unrealheightmap/guide-unreal.md#material)
-7.  [Water](https://manticorp.github.io/unrealheightmap/guide-unreal.md#water)
-8.  [Nanite, virtual textures and large worlds](https://manticorp.github.io/unrealheightmap/guide-unreal.md#performance)
-9.  [Importing GLB/OBJ meshes instead](https://manticorp.github.io/unrealheightmap/guide-unreal.md#meshes)
-10.  [Troubleshooting](https://manticorp.github.io/unrealheightmap/guide-unreal.md#troubleshooting)
+1.  [Export settings](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#export)
+2.  [Creating the landscape](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#import)
+3.  [Getting the scale exactly right](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale)
+4.  [Big worlds: tiled import and World Partition](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#tiled)
+5.  [Material layers from the masks](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#layers)
+6.  [A starter landscape material](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#material)
+7.  [Water](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#water)
+8.  [Nanite, virtual textures and large worlds](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#performance)
+9.  [Importing GLB/OBJ meshes instead](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#meshes)
+10.  [Troubleshooting](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#troubleshooting)
 
 ## 1\. Export settings
 
@@ -225,7 +225,7 @@ The Z scale doesn't match the export. Use the tool's `Z` value, which depends on
 
 Everything is the right shape but at the wrong height
 
-Set Location Z to the midpoint of the height range × 100 (see [Getting the scale exactly right](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale)).
+Set Location Z to the midpoint of the height range × 100 (see [Getting the scale exactly right](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale)).
 
 The landscape is mirrored or north is in the wrong place
 
@@ -233,7 +233,7 @@ Image rows run along Unreal's +Y axis, so looking down in the Top view, north is
 
 The import is huge or slow
 
-Check the component count. Fit To Data sometimes picks far more components than needed. Use the table in [Creating the landscape](https://manticorp.github.io/unrealheightmap/guide-unreal.md#import). The maximum is 32 × 32 components.
+Check the component count. Fit To Data sometimes picks far more components than needed. Use the table in [Creating the landscape](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#import). The maximum is 32 × 32 components.
 
 ## References
 

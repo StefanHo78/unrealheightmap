@@ -1,11 +1,11 @@
 <!-- Generated from guides.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guides.html
+Source: https://stefanho78.github.io/unrealheightmap/guides.html
 Title: Import Guides · 16/32 Bit Heightmap Generator
 Summary: Step-by-step guides for importing real-world heightmaps, texture maps and 3D models into Unreal Engine, Blender, Godot, Unity, QGIS, Gaea, Houdini and 3D printing slicers.
 
 # Import Guides
 
-These guides go further than the [main documentation](https://manticorp.github.io/unrealheightmap/instructions.md). Each one covers which export settings to choose, how to get true real-world scale, and how to use the extra texture maps in that program.
+These guides go further than the [main documentation](https://stefanho78.github.io/unrealheightmap/instructions.md). Each one covers which export settings to choose, how to get true real-world scale, and how to use the extra texture maps in that program.
 
 [
 
@@ -13,7 +13,7 @@ These guides go further than the [main documentation](https://manticorp.github.i
 
 Landscape import with exact Z scale, tiled World Partition imports, weightmap layers, a landscape material and water.
 
-](https://manticorp.github.io/unrealheightmap/guide-unreal.md)
+](https://stefanho78.github.io/unrealheightmap/guide-unreal.md)
 
 [
 
@@ -21,7 +21,7 @@ Landscape import with exact Z scale, tiled World Partition imports, weightmap la
 
 Displacement in metres, Cycles adaptive subdivision, Geometry Nodes, importing meshes, and draping albedo and normal maps.
 
-](https://manticorp.github.io/unrealheightmap/guide-blender.md)
+](https://stefanho78.github.io/unrealheightmap/guide-blender.md)
 
 [
 
@@ -29,7 +29,7 @@ Displacement in metres, Cycles adaptive subdivision, Geometry Nodes, importing m
 
 Terrain3D and HTerrain imports, height scale maths, texture layers, and plugin-free meshes and collision.
 
-](https://manticorp.github.io/unrealheightmap/guide-godot.md)
+](https://stefanho78.github.io/unrealheightmap/guide-godot.md)
 
 [
 
@@ -37,7 +37,7 @@ Terrain3D and HTerrain imports, height scale maths, texture layers, and plugin-f
 
 Converting to RAW, Terrain sizing in metres, terrain layers from the masks, and importing GLB meshes.
 
-](https://manticorp.github.io/unrealheightmap/guide-unity.md)
+](https://stefanho78.github.io/unrealheightmap/guide-unity.md)
 
 [
 
@@ -45,7 +45,7 @@ Converting to RAW, Terrain sizing in metres, terrain layers from the masks, and 
 
 Georeferenced imports for GIS, terrain tools for erosion and detailing, and editing 16-bit files without banding.
 
-](https://manticorp.github.io/unrealheightmap/guide-other.md)
+](https://stefanho78.github.io/unrealheightmap/guide-other.md)
 
 [
 
@@ -53,7 +53,7 @@ Georeferenced imports for GIS, terrain tools for erosion and detailing, and edit
 
 Sizing, height exaggeration and base thickness, plus slicer settings for crisp terrain prints.
 
-](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md)
+](https://stefanho78.github.io/unrealheightmap/guide-3d-printing.md)
 
 [
 
@@ -61,7 +61,7 @@ Sizing, height exaggeration and base thickness, plus slicer settings for crisp t
 
 Viele Heightmaps in einem Durchgang aus einer CSV-Datei: Vorschau prüfen, Ausgabe wählen, Protokoll lesen. Anleitung auf Deutsch.
 
-](https://manticorp.github.io/unrealheightmap/guide-batch.md)
+](https://stefanho78.github.io/unrealheightmap/guide-batch.md)
 
 ## Before you start: which export?
 

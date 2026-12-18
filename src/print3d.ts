@@ -138,7 +138,7 @@ export const threeMfModel = (objects: ThreeMfObject[], title: string): string =>
   parts.push('<?xml version="1.0" encoding="UTF-8"?>\n');
   parts.push('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n');
   parts.push(`<metadata name="Title">${title.replace(/[<&>"]/g, '')}</metadata>\n`);
-  parts.push('<metadata name="Application">Heightmap Generator (manticorp.github.io/unrealheightmap)</metadata>\n');
+  parts.push('<metadata name="Application">Heightmap Generator (stefanho78.github.io/unrealheightmap)</metadata>\n');
   parts.push('<resources>\n<basematerials id="1">\n');
   for (const o of objects) parts.push(`<base name="${o.name.replace(/[<&>"]/g, '')}" displaycolor="${o.color.toUpperCase()}FF"/>\n`);
   parts.push('</basematerials>\n');

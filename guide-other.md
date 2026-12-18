@@ -1,5 +1,5 @@
 <!-- Generated from guide-other.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-other.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-other.html
 Title: QGIS, Gaea, World Machine & Houdini Guide · 16/32 Bit Heightmap Generator
 Summary: Use real-world heightmaps in QGIS (georeferenced, rescaled to metres), Gaea, World Machine, Houdini, Photoshop and Substance Designer.
 
@@ -7,11 +7,11 @@ Summary: Use real-world heightmaps in QGIS (georeferenced, rescaled to metres), 
 
 All of these start from the **16-bit PNG** export with **Smart** normalisation. Note the **height range** (lowest and highest in metres) and the **metres per pixel** shown after generating.
 
--   [QGIS and GDAL](https://manticorp.github.io/unrealheightmap/guide-other.md#qgis)
--   [Gaea](https://manticorp.github.io/unrealheightmap/guide-other.md#gaea)
--   [World Machine](https://manticorp.github.io/unrealheightmap/guide-other.md#worldmachine)
--   [Houdini](https://manticorp.github.io/unrealheightmap/guide-other.md#houdini)
--   [Photoshop, GIMP and Substance Designer](https://manticorp.github.io/unrealheightmap/guide-other.md#editors)
+-   [QGIS and GDAL](https://stefanho78.github.io/unrealheightmap/guide-other.md#qgis)
+-   [Gaea](https://stefanho78.github.io/unrealheightmap/guide-other.md#gaea)
+-   [World Machine](https://stefanho78.github.io/unrealheightmap/guide-other.md#worldmachine)
+-   [Houdini](https://stefanho78.github.io/unrealheightmap/guide-other.md#houdini)
+-   [Photoshop, GIMP and Substance Designer](https://stefanho78.github.io/unrealheightmap/guide-other.md#editors)
 
 ## QGIS and GDAL
 
@@ -57,7 +57,7 @@ Use Gaea to add erosion, snow and detail on top of real terrain, then export map
 2.  Add a **File** node and load the 16-bit PNG. Gaea stores heights from 0 to 1 internally and multiplies them by the terrain Height, so a normalised PNG maps directly to true relative heights.
 3.  Keep the source unclamped. Gaea's docs suggest **Raw** scale for most files.
 4.  Add erosion nodes. Because the scale is real, erosion and flow features come out at plausible sizes.
-5.  Export at Unreal sizes (2017, 4033) for Unreal, and use the same Z scale maths as in the [Unreal guide](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale). The range is the Gaea terrain Height.
+5.  Export at Unreal sizes (2017, 4033) for Unreal, and use the same Z scale maths as in the [Unreal guide](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale). The range is the Gaea terrain Height.
 
 Gaea's docs also describe a _Match / Correct Heights_ recipe for terrains that need absolute altitudes. See the [Gaea documentation](https://docs.gaea.app).
 

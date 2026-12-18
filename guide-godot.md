@@ -1,5 +1,5 @@
 <!-- Generated from guide-godot.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-godot.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-godot.html
 Title: Godot Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Godot 4 with Terrain3D or HTerrain at true scale, plus plugin-free meshes and HeightMapShape3D collision.
 
@@ -7,9 +7,9 @@ Summary: Import real-world heightmaps into Godot 4 with Terrain3D or HTerrain at
 
 Godot has no built-in terrain system. You have three good options:
 
--   [**Terrain3D**](https://manticorp.github.io/unrealheightmap/guide-godot.md#terrain3d): a high-performance C++ terrain with clipmap LOD, sculpting and texture painting. It handles any size and is the best choice for big worlds.
--   [**HTerrain**](https://manticorp.github.io/unrealheightmap/guide-godot.md#hterrain): a GDScript plugin, simple to set up, up to 4097 × 4097.
--   [**No plugin**](https://manticorp.github.io/unrealheightmap/guide-godot.md#no-plugin): a GLB mesh plus collision. Good for small areas, backdrops and prototypes.
+-   [**Terrain3D**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#terrain3d): a high-performance C++ terrain with clipmap LOD, sculpting and texture painting. It handles any size and is the best choice for big worlds.
+-   [**HTerrain**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#hterrain): a GDScript plugin, simple to set up, up to 4097 × 4097.
+-   [**No plugin**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#no-plugin): a GLB mesh plus collision. Good for small areas, backdrops and prototypes.
 
 ## Step 0: Choose the heightmap file
 

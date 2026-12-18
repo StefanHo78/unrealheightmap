@@ -1,5 +1,5 @@
 <!-- Generated from rights.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/rights.html
+Source: https://stefanho78.github.io/unrealheightmap/rights.html
 Title: Data Licences · 16/32 Bit Heightmap Generator
 Summary: Licences, attribution and usage rights for the elevation data and map imagery used by the 16/32 Bit Heightmap Generator.
 

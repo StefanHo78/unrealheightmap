@@ -1,5 +1,5 @@
 <!-- Generated from guide-blender.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-blender.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-blender.html
 Title: Blender Guide · 16/32 Bit Heightmap Generator
 Summary: Use real-world heightmaps in Blender at true scale: Displace modifier maths, Cycles adaptive subdivision, Geometry Nodes, mesh import, albedo and normal maps, BlenderGIS.
 
@@ -7,12 +7,12 @@ Summary: Use real-world heightmaps in Blender at true scale: Displace modifier m
 
 This guide is written for Blender 4.2 LTS to 5.x, and notes where the versions differ. There are four ways to get terrain in, from simplest to most flexible:
 
-1.  [Import a ready-made mesh](https://manticorp.github.io/unrealheightmap/guide-blender.md#mesh) (OBJ/GLB). Quickest, with true scale automatically.
-2.  [Displace modifier](https://manticorp.github.io/unrealheightmap/guide-blender.md#displace) on a plane. Editable, and works in EEVEE and Cycles.
-3.  [Cycles shader displacement with adaptive subdivision](https://manticorp.github.io/unrealheightmap/guide-blender.md#adaptive). The most detail for the least memory, for final renders.
-4.  [Geometry Nodes](https://manticorp.github.io/unrealheightmap/guide-blender.md#geonodes). Procedural, one vertex per pixel, easy to scatter on.
+1.  [Import a ready-made mesh](https://stefanho78.github.io/unrealheightmap/guide-blender.md#mesh) (OBJ/GLB). Quickest, with true scale automatically.
+2.  [Displace modifier](https://stefanho78.github.io/unrealheightmap/guide-blender.md#displace) on a plane. Editable, and works in EEVEE and Cycles.
+3.  [Cycles shader displacement with adaptive subdivision](https://stefanho78.github.io/unrealheightmap/guide-blender.md#adaptive). The most detail for the least memory, for final renders.
+4.  [Geometry Nodes](https://stefanho78.github.io/unrealheightmap/guide-blender.md#geonodes). Procedural, one vertex per pixel, easy to scatter on.
 
-Then: [materials from the albedo and maps](https://manticorp.github.io/unrealheightmap/guide-blender.md#materials), [BlenderGIS](https://manticorp.github.io/unrealheightmap/guide-blender.md#blendergis), [performance](https://manticorp.github.io/unrealheightmap/guide-blender.md#performance) and [troubleshooting](https://manticorp.github.io/unrealheightmap/guide-blender.md#troubleshooting).
+Then: [materials from the albedo and maps](https://stefanho78.github.io/unrealheightmap/guide-blender.md#materials), [BlenderGIS](https://stefanho78.github.io/unrealheightmap/guide-blender.md#blendergis), [performance](https://stefanho78.github.io/unrealheightmap/guide-blender.md#performance) and [troubleshooting](https://stefanho78.github.io/unrealheightmap/guide-blender.md#troubleshooting).
 
 ## The numbers you'll need
 
@@ -29,14 +29,14 @@ Black in the PNG is the lowest point and white is the highest. Blender reads a 1
 
 1.  In the tool, click **Export 3D Model** with Format **GLB** (or OBJ), Shape **Top surface only** and Scale **Real world (metres)**. A mesh resolution of 1024 to 2048 is good for close-ups.
 2.  In Blender, use **File → Import → glTF 2.0 (.glb/.gltf)** or **Wavefront (.obj)**. Both convert the Y-up file to Blender's Z-up automatically with the default axis settings.
-3.  The mesh is centred on the origin, in metres, at true proportions. Its UVs cover the top 0 to 1, so the albedo and normal map line up directly (see [materials](https://manticorp.github.io/unrealheightmap/guide-blender.md#materials)).
+3.  The mesh is centred on the origin, in metres, at true proportions. Its UVs cover the top 0 to 1, so the albedo and normal map line up directly (see [materials](https://stefanho78.github.io/unrealheightmap/guide-blender.md#materials)).
 
 For an STL made for printing (in millimetres), set the importer's **Scale** to 0.001 to see it at real print size in Blender's metre units.
 
 ## 2\. Displace modifier on a plane
 
 1.  **Add → Mesh → Plane.** In the N panel, set **Dimensions** X and Y to the area's width and height in metres, then apply the scale (**Ctrl+A → Scale**).
-2.  Add a **Subdivision Surface** modifier set to **Simple**. Each level quadruples the faces: level 10 gives 1024 × 1024. For one vertex per pixel on big maps, subdivide in Edit Mode instead (Subdivide with Number of Cuts), or use [Geometry Nodes](https://manticorp.github.io/unrealheightmap/guide-blender.md#geonodes).
+2.  Add a **Subdivision Surface** modifier set to **Simple**. Each level quadruples the faces: level 10 gives 1024 × 1024. For one vertex per pixel on big maps, subdivide in Edit Mode instead (Subdivide with Number of Cuts), or use [Geometry Nodes](https://stefanho78.github.io/unrealheightmap/guide-blender.md#geonodes).
 3.  Add a **Displace** modifier below it:
     -   **Texture**: New → Image or Movie → open the 16-bit PNG.
     -   **Coordinates**: `UV`. The plane's UVs already cover 0 to 1.

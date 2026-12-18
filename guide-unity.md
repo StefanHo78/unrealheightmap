@@ -1,5 +1,5 @@
 <!-- Generated from guide-unity.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-unity.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-unity.html
 Title: Unity Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Unity Terrain at true scale: converting to 16-bit RAW, terrain sizing, splatmaps from height bands, and GLB meshes with glTFast.
 

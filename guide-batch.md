@@ -1,5 +1,5 @@
 <!-- Generated from guide-batch.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-batch.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-batch.html
 Title: Batch-Modus (CSV): Anleitung · 16/32 Bit Heightmap Generator
 Summary: Viele Heightmaps in einem Durchgang: CSV-Datei vorbereiten und laden, Vorschau prüfen, Ausgabe wählen (Ordner, ZIP oder Einzeldownloads), Batch starten und das Protokoll batch-report.csv lesen.
 
@@ -7,13 +7,13 @@ Summary: Viele Heightmaps in einem Durchgang: CSV-Datei vorbereiten und laden, V
 
 Anleitung für Version 0.1.0. Diese Seite führt Schritt für Schritt durch den ersten Batch-Lauf. Alle Spalten, Prüfregeln und Grenzen im Detail stehen im Nachschlagewerk [docs/batch.md](https://github.com/StefanHo78/unrealheightmap/blob/feature/batch-csv/docs/batch.md).
 
--   [Übersicht](https://manticorp.github.io/unrealheightmap/guide-batch.md#uebersicht)
--   [Wie es funktioniert](https://manticorp.github.io/unrealheightmap/guide-batch.md#funktionsweise)
--   [Bedienung in neun Schritten](https://manticorp.github.io/unrealheightmap/guide-batch.md#bedienung)
--   [Dateinamen, Georeferenz und Protokoll](https://manticorp.github.io/unrealheightmap/guide-batch.md#details)
--   [Bekannte Einschränkungen](https://manticorp.github.io/unrealheightmap/guide-batch.md#einschraenkungen)
--   [Tipps](https://manticorp.github.io/unrealheightmap/guide-batch.md#tipps)
--   [Version](https://manticorp.github.io/unrealheightmap/guide-batch.md#version)
+-   [Übersicht](https://stefanho78.github.io/unrealheightmap/guide-batch.md#uebersicht)
+-   [Wie es funktioniert](https://stefanho78.github.io/unrealheightmap/guide-batch.md#funktionsweise)
+-   [Bedienung in neun Schritten](https://stefanho78.github.io/unrealheightmap/guide-batch.md#bedienung)
+-   [Dateinamen, Georeferenz und Protokoll](https://stefanho78.github.io/unrealheightmap/guide-batch.md#details)
+-   [Bekannte Einschränkungen](https://stefanho78.github.io/unrealheightmap/guide-batch.md#einschraenkungen)
+-   [Tipps](https://stefanho78.github.io/unrealheightmap/guide-batch.md#tipps)
+-   [Version](https://stefanho78.github.io/unrealheightmap/guide-batch.md#version)
 
 ## Übersicht
 
@@ -37,7 +37,7 @@ Der Batch nutzt dieselbe Exportfunktion wie der Button **„Generate Heightmap�
 
 ### Schritt 1: Reiter „Batch“ öffnen
 
-1.  Die [App](https://manticorp.github.io/unrealheightmap/index.html) im Browser öffnen.
+1.  Die [App](https://stefanho78.github.io/unrealheightmap/index.html) im Browser öffnen.
 2.  In der rechten Seitenleiste oben in der Reiterleiste ganz rechts den Reiter **„Batch“** (Symbol ☰) anklicken.
 3.  Der Bereich trägt die Überschrift **„Batch (CSV) · v0.1.0“** und hat vier Abschnitte: „CSV-Datei“, „Vorschau“, „Ausgabe“ und „Lauf“.
 
@@ -113,7 +113,7 @@ Zeilen, die mit `#` beginnen, gelten als Kommentar und werden übersprungen.
 
 ### Schritt 4: Vorschau lesen
 
-![Abschnitte „CSV-Datei“ und „Vorschau“ nach dem Laden einer Testdatei mit vier Zeilen: drei Zeilen mit „OK“, eine Zeile mit „Fehler“ und dem Hinweis „übersprungen“](https://manticorp.github.io/unrealheightmap/docs/features/img/batch-vorschau.png)
+![Abschnitte „CSV-Datei“ und „Vorschau“ nach dem Laden einer Testdatei mit vier Zeilen: drei Zeilen mit „OK“, eine Zeile mit „Fehler“ und dem Hinweis „übersprungen“](https://stefanho78.github.io/unrealheightmap/docs/features/img/batch-vorschau.png)
 
 Vorschau nach dem Laden einer Testdatei mit vier Zeilen: drei mit „OK“, eine mit „Fehler“ (übersprungen).
 
@@ -175,7 +175,7 @@ Ist „Batch starten“ ausgegraut, steht darunter der Grund, z. B. „Bitte zue
 
 ### Schritt 7: Fortschritt beobachten oder abbrechen
 
-![Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“: Ergebnis-Kasten „Fertig nach 7,5 s: 3 erfolgreich, 0 mit Fehler, 1 übersprungen.“ und Button „Protokoll herunterladen“](https://manticorp.github.io/unrealheightmap/docs/features/img/batch-lauf.png)
+![Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“: Ergebnis-Kasten „Fertig nach 7,5 s: 3 erfolgreich, 0 mit Fehler, 1 übersprungen.“ und Button „Protokoll herunterladen“](https://stefanho78.github.io/unrealheightmap/docs/features/img/batch-lauf.png)
 
 Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“.
 

@@ -9,9 +9,11 @@ import $ from "jquery";
 import App from "./app";
 import {mountBatchPanel} from "./batch/ui";
 import {trackLinkClicks} from "./analytics";
+import {mountForkNotice} from "./fork-notice";
 
 $('body').prepend(header);
 $('body').append(footer);
+mountForkNotice(); // fork: "unofficial fork" notice in navbar and footer
 trackLinkClicks();
 
 document.addEventListener('DOMContentLoaded', () => {

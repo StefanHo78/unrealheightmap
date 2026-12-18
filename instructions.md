@@ -1,5 +1,5 @@
 <!-- Generated from instructions.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/instructions.html
+Source: https://stefanho78.github.io/unrealheightmap/instructions.html
 Title: Documentation · 16/32 Bit Heightmap Generator
 Summary: How to export 16-bit PNG and EXR heightmaps, texture maps and 3D models of real-world terrain for Unreal Engine, Godot, Terrain3D, Blender and 3D printing.
 
@@ -18,46 +18,46 @@ You can export:
 
 **Contents**
 
-1.  [Quick start](https://manticorp.github.io/unrealheightmap/instructions.md#quick-start)
-2.  [Finding your way around](https://manticorp.github.io/unrealheightmap/instructions.md#layout)
-3.  [Finding a place and sharing links](https://manticorp.github.io/unrealheightmap/instructions.md#finding)
-4.  [Elevation data](https://manticorp.github.io/unrealheightmap/instructions.md#elevation-data)
-5.  [Output zoom and size](https://manticorp.github.io/unrealheightmap/instructions.md#size)
-6.  [Output formats](https://manticorp.github.io/unrealheightmap/instructions.md#formats)
-7.  [Tiled exports](https://manticorp.github.io/unrealheightmap/instructions.md#tiling)
-8.  [Rotated and custom-shaped areas](https://manticorp.github.io/unrealheightmap/instructions.md#rotation)
-9.  [Seamless tiling](https://manticorp.github.io/unrealheightmap/instructions.md#seamless)
-10.  [Normalisation](https://manticorp.github.io/unrealheightmap/instructions.md#normalisation)
-11.  [Water and extra texture maps](https://manticorp.github.io/unrealheightmap/instructions.md#extra-maps)
-12.  [Sea level](https://manticorp.github.io/unrealheightmap/instructions.md#sea-level)
-13.  [Carving roads, rivers and lakes](https://manticorp.github.io/unrealheightmap/instructions.md#carve)
-14.  [OpenStreetMap layers](https://manticorp.github.io/unrealheightmap/instructions.md#osm)
-15.  [Material painter](https://manticorp.github.io/unrealheightmap/instructions.md#painter)
-16.  [Real trees (treemap)](https://manticorp.github.io/unrealheightmap/instructions.md#trees)
-17.  [Scatter points](https://manticorp.github.io/unrealheightmap/instructions.md#scatter)
-18.  [Road and river splines](https://manticorp.github.io/unrealheightmap/instructions.md#splines)
-19.  [Albedo](https://manticorp.github.io/unrealheightmap/instructions.md#albedo)
-20.  [3D preview and 3D model export](https://manticorp.github.io/unrealheightmap/instructions.md#3d)
-21.  [3D printing extras](https://manticorp.github.io/unrealheightmap/instructions.md#printing)
-22.  [Contour lines](https://manticorp.github.io/unrealheightmap/instructions.md#contours)
-23.  [Elevation profile](https://manticorp.github.io/unrealheightmap/instructions.md#profile)
-24.  [Viewshed](https://manticorp.github.io/unrealheightmap/instructions.md#viewshed)
-25.  [Sunlight](https://manticorp.github.io/unrealheightmap/instructions.md#sunlight)
-26.  [Posters](https://manticorp.github.io/unrealheightmap/instructions.md#poster)
-27.  [Importing into Unreal Engine](https://manticorp.github.io/unrealheightmap/instructions.md#unreal)
-28.  [Godot, Terrain3D, Blender and Unity](https://manticorp.github.io/unrealheightmap/instructions.md#other-software)
-29.  [Georeferencing (QGIS and GIS)](https://manticorp.github.io/unrealheightmap/instructions.md#gis)
-30.  [FAQs and troubleshooting](https://manticorp.github.io/unrealheightmap/instructions.md#faq)
+1.  [Quick start](https://stefanho78.github.io/unrealheightmap/instructions.md#quick-start)
+2.  [Finding your way around](https://stefanho78.github.io/unrealheightmap/instructions.md#layout)
+3.  [Finding a place and sharing links](https://stefanho78.github.io/unrealheightmap/instructions.md#finding)
+4.  [Elevation data](https://stefanho78.github.io/unrealheightmap/instructions.md#elevation-data)
+5.  [Output zoom and size](https://stefanho78.github.io/unrealheightmap/instructions.md#size)
+6.  [Output formats](https://stefanho78.github.io/unrealheightmap/instructions.md#formats)
+7.  [Tiled exports](https://stefanho78.github.io/unrealheightmap/instructions.md#tiling)
+8.  [Rotated and custom-shaped areas](https://stefanho78.github.io/unrealheightmap/instructions.md#rotation)
+9.  [Seamless tiling](https://stefanho78.github.io/unrealheightmap/instructions.md#seamless)
+10.  [Normalisation](https://stefanho78.github.io/unrealheightmap/instructions.md#normalisation)
+11.  [Water and extra texture maps](https://stefanho78.github.io/unrealheightmap/instructions.md#extra-maps)
+12.  [Sea level](https://stefanho78.github.io/unrealheightmap/instructions.md#sea-level)
+13.  [Carving roads, rivers and lakes](https://stefanho78.github.io/unrealheightmap/instructions.md#carve)
+14.  [OpenStreetMap layers](https://stefanho78.github.io/unrealheightmap/instructions.md#osm)
+15.  [Material painter](https://stefanho78.github.io/unrealheightmap/instructions.md#painter)
+16.  [Real trees (treemap)](https://stefanho78.github.io/unrealheightmap/instructions.md#trees)
+17.  [Scatter points](https://stefanho78.github.io/unrealheightmap/instructions.md#scatter)
+18.  [Road and river splines](https://stefanho78.github.io/unrealheightmap/instructions.md#splines)
+19.  [Albedo](https://stefanho78.github.io/unrealheightmap/instructions.md#albedo)
+20.  [3D preview and 3D model export](https://stefanho78.github.io/unrealheightmap/instructions.md#3d)
+21.  [3D printing extras](https://stefanho78.github.io/unrealheightmap/instructions.md#printing)
+22.  [Contour lines](https://stefanho78.github.io/unrealheightmap/instructions.md#contours)
+23.  [Elevation profile](https://stefanho78.github.io/unrealheightmap/instructions.md#profile)
+24.  [Viewshed](https://stefanho78.github.io/unrealheightmap/instructions.md#viewshed)
+25.  [Sunlight](https://stefanho78.github.io/unrealheightmap/instructions.md#sunlight)
+26.  [Posters](https://stefanho78.github.io/unrealheightmap/instructions.md#poster)
+27.  [Importing into Unreal Engine](https://stefanho78.github.io/unrealheightmap/instructions.md#unreal)
+28.  [Godot, Terrain3D, Blender and Unity](https://stefanho78.github.io/unrealheightmap/instructions.md#other-software)
+29.  [Georeferencing (QGIS and GIS)](https://stefanho78.github.io/unrealheightmap/instructions.md#gis)
+30.  [FAQs and troubleshooting](https://stefanho78.github.io/unrealheightmap/instructions.md#faq)
 
 ## Quick start
 
 1.  **Find your area.** Type a place name in the search box, drag the map, or paste coordinates.
-2.  **Choose the elevation data.** Mapterhorn is the most detailed in most places. See [Elevation data](https://manticorp.github.io/unrealheightmap/instructions.md#elevation-data).
+2.  **Choose the elevation data.** Mapterhorn is the most detailed in most places. See [Elevation data](https://stefanho78.github.io/unrealheightmap/instructions.md#elevation-data).
 3.  **Set the output zoom and size.** The orange rectangle on the map shows exactly what will be exported.
 4.  **Choose a format.** For Unreal, use PNG 16-bit with Smart normalisation (the defaults).
 5.  **Click Generate Heightmap.** Your file downloads when it's ready. Any extra maps you ticked download with it, and the **Results** tab shows the Unreal scale values and links to the import helpers.
 
-![The map with an orange rectangle marking the export area](https://manticorp.github.io/unrealheightmap/public/im/mapview.png)
+![The map with an orange rectangle marking the export area](https://stefanho78.github.io/unrealheightmap/public/im/mapview.png)
 
 The orange rectangle shows the area that will be exported.
 
@@ -105,7 +105,7 @@ Type a mountain, valley, lake or town into **Search for a place** and pick a res
 
 ### Coordinates
 
-![Latitude and longitude inputs](https://manticorp.github.io/unrealheightmap/public/im/latlng_inputs.png)
+![Latitude and longitude inputs](https://stefanho78.github.io/unrealheightmap/public/im/latlng_inputs.png)
 
 Latitude and longitude inputs
 
@@ -135,7 +135,7 @@ Max output zoom
 
 AWS Terrain Tiles (Mapzen)
 
-Worldwide. Mostly 30 to 90 m, with 3 to 10 m in the USA. This was the original data source for the tool. It has some known errors, see [FAQs](https://manticorp.github.io/unrealheightmap/instructions.md#faq).
+Worldwide. Mostly 30 to 90 m, with 3 to 10 m in the USA. This was the original data source for the tool. It has some known errors, see [FAQs](https://stefanho78.github.io/unrealheightmap/instructions.md#faq).
 
 15
 
@@ -192,7 +192,7 @@ On Mars, the Moon and Mercury, OpenStreetMap layers (and everything built on the
 -   **Upscaling.** Where Mapterhorn only has 30 m data, higher output zooms are smoothly upscaled from it. After each export, a line under the result tells you how detailed the source data really was (in metres per pixel), and whether any of it was upscaled.
 -   **Surface model.** Copernicus measures the top of whatever is there, so dense forests and large buildings can show up as bumps. The lidar areas show bare ground.
 
-Data credits and licences are on the [License Info](https://manticorp.github.io/unrealheightmap/rights.md) page.
+Data credits and licences are on the [License Info](https://stefanho78.github.io/unrealheightmap/rights.md) page.
 
 ## Output zoom and size
 
@@ -259,7 +259,7 @@ A 2017 px export covers
 
 Away from the equator, multiply by cos(latitude). For example, at 46° (the Alps) each pixel covers about 70% of the ground shown in the table.
 
-**Default Sizes** lists Unreal Engine's recommended landscape sizes (such as 1009, 2017, 4033 and 8129) and powers of two (such as 1024 and 4096) for Godot, Terrain3D and others. A single export can be up to 8129 × 8129. For anything bigger, use [tiled exports](https://manticorp.github.io/unrealheightmap/instructions.md#tiling).
+**Default Sizes** lists Unreal Engine's recommended landscape sizes (such as 1009, 2017, 4033 and 8129) and powers of two (such as 1024 and 4096) for Godot, Terrain3D and others. A single export can be up to 8129 × 8129. For anything bigger, use [tiled exports](https://stefanho78.github.io/unrealheightmap/instructions.md#tiling).
 
 **Choosing a zoom.** There's no benefit to an output zoom much higher than the source data supports. Do a small test export first and read the source-detail line under the result. For 30 m data, zoom 12 to 13 is about the limit. For 1 m lidar, zoom 16 to 17 is worthwhile.
 
@@ -358,7 +358,7 @@ Like Regular, but ignores the extreme 0.1% of values, so one bad pixel in the so
 
 **Norm From / Norm To** set the black and white heights yourself, in metres. This is useful at the coast, where you can set Norm From to 0 so the sea floor doesn't use up the range, or when several separate exports need to share one height scale.
 
-After you generate, the height range is shown under the map, along with the Unreal scale values that reproduce real-world heights (see [Importing into Unreal Engine](https://manticorp.github.io/unrealheightmap/instructions.md#unreal)).
+After you generate, the height range is shown under the map, along with the Unreal scale values that reproduce real-world heights (see [Importing into Unreal Engine](https://stefanho78.github.io/unrealheightmap/instructions.md#unreal)).
 
 ### Examples
 
@@ -373,20 +373,20 @@ Smart
 Aizuwakamatsu  
 Without source error
 
-![Aizuwakamatsu, no normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_none.png)
+![Aizuwakamatsu, no normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_none.png)
 
-![Aizuwakamatsu, regular normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_regular.png)
+![Aizuwakamatsu, regular normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_regular.png)
 
-![Aizuwakamatsu, smart normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_smart.png)
+![Aizuwakamatsu, smart normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_smart.png)
 
 Mt Fuji  
 With source error
 
-![Mt Fuji, no normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_none.png)
+![Mt Fuji, no normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_none.png)
 
-![Mt Fuji, regular normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_regular.png)
+![Mt Fuji, regular normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_regular.png)
 
-![Mt Fuji, smart normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_smart.png)
+![Mt Fuji, smart normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_smart.png)
 
 ## Water and extra texture maps
 
@@ -479,7 +479,7 @@ The export adds, on the same grid as the heightmap:
 
 ## Albedo
 
-**Generate Albedo** exports a colour image of the same area, using whichever **Map Preview Type** is selected: satellite imagery, a topographic map, shaded relief, and so on. It lines up pixel for pixel with the heightmap. Check each map provider's licence before using it commercially (see [License Info](https://manticorp.github.io/unrealheightmap/rights.md)).
+**Generate Albedo** exports a colour image of the same area, using whichever **Map Preview Type** is selected: satellite imagery, a topographic map, shaded relief, and so on. It lines up pixel for pixel with the heightmap. Check each map provider's licence before using it commercially (see [License Info](https://stefanho78.github.io/unrealheightmap/rights.md)).
 
 ## 3D preview and 3D model export
 
@@ -557,7 +557,7 @@ Click the mountain button under the zoom controls on the map (or **Analysis → 
 
 **Export → Poster print** makes a print-ready shaded-relief map of the area as a PNG, with a title (from the search box unless you type one), coordinates, height range, a scale bar and a north arrow. Choose a style (classic relief, Swiss, night, blueprint, vintage, red planet), paper size (A4 to A1, square, a 16:9 wallpaper, or **Custom size** in mm, cm or inches), resolution (300 dpi for print shops) and contour spacing. **Relief exaggeration** deepens the shading for gentle landscapes. A live preview in the panel updates as you change the options, so you only need to export once you're happy. **Include unrealheightmap credit** adds a small "Generated with unrealheightmap" line in the bottom margin, and **Include QR code link** adds a QR code in the poster's colours that reopens unrealheightmap with the same area and settings. Untick either to leave it off.
 
-**Step-by-step guides:** the [Import Guides](https://manticorp.github.io/unrealheightmap/guides.md) cover [Unreal Engine](https://manticorp.github.io/unrealheightmap/guide-unreal.md), [Blender](https://manticorp.github.io/unrealheightmap/guide-blender.md), [Godot](https://manticorp.github.io/unrealheightmap/guide-godot.md), [Unity](https://manticorp.github.io/unrealheightmap/guide-unity.md), [QGIS, Gaea, World Machine and Houdini](https://manticorp.github.io/unrealheightmap/guide-other.md) and [3D printing](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md) in depth. The sections below are short summaries.
+**Step-by-step guides:** the [Import Guides](https://stefanho78.github.io/unrealheightmap/guides.md) cover [Unreal Engine](https://stefanho78.github.io/unrealheightmap/guide-unreal.md), [Blender](https://stefanho78.github.io/unrealheightmap/guide-blender.md), [Godot](https://stefanho78.github.io/unrealheightmap/guide-godot.md), [Unity](https://stefanho78.github.io/unrealheightmap/guide-unity.md), [QGIS, Gaea, World Machine and Houdini](https://stefanho78.github.io/unrealheightmap/guide-other.md) and [3D printing](https://stefanho78.github.io/unrealheightmap/guide-3d-printing.md) in depth. The sections below are short summaries.
 
 ## Importing into Unreal Engine
 
@@ -592,9 +592,9 @@ There's a strange spike, pit or stripe in my heightmap. Why?
 
 Some source tiles have errors, mostly in the AWS / Mapzen data. Try switching **Elevation Data** to Mapterhorn. You can also set the map preview to "Terrarium" at the same zoom to see whether the artefact is in the source. Smart normalisation stops a single bad value from ruining the height range.
 
-![Example error from Mapzen source data in grayscale](https://manticorp.github.io/unrealheightmap/public/im/actual_error_grayscale.png)
+![Example error from Mapzen source data in grayscale](https://stefanho78.github.io/unrealheightmap/public/im/actual_error_grayscale.png)
 
-![Example error from Mapzen source data in Terrarium format](https://manticorp.github.io/unrealheightmap/public/im/actual_error_terrarium.png)
+![Example error from Mapzen source data in Terrarium format](https://stefanho78.github.io/unrealheightmap/public/im/actual_error_terrarium.png)
 
 My terrain looks blurry or terraced at high zoom.
 
@@ -622,7 +622,7 @@ The output from [heightmapper](http://tangrams.github.io/heightmapper) is 8-bit 
 
 Can I use the exports commercially?
 
-The elevation data is openly licensed, but you need to credit the sources. Map imagery used for albedo depends on the provider. See [License Info](https://manticorp.github.io/unrealheightmap/rights.md).
+The elevation data is openly licensed, but you need to credit the sources. Map imagery used for albedo depends on the provider. See [License Info](https://stefanho78.github.io/unrealheightmap/rights.md).
 
 How can I support the project?
 

@@ -1,10 +1,10 @@
 # 16/32 Bit Heightmap Generator: full documentation
 
-> Everything on https://manticorp.github.io/unrealheightmap/ in one file. Index: https://manticorp.github.io/unrealheightmap/llms.txt
-> URL settings spec (JSON): https://manticorp.github.io/unrealheightmap/url-params.json
+> Everything on https://stefanho78.github.io/unrealheightmap/ in one file. Index: https://stefanho78.github.io/unrealheightmap/llms.txt
+> URL settings spec (JSON): https://stefanho78.github.io/unrealheightmap/url-params.json
 
 <!-- Generated from instructions.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/instructions.html
+Source: https://stefanho78.github.io/unrealheightmap/instructions.html
 Title: Documentation · 16/32 Bit Heightmap Generator
 Summary: How to export 16-bit PNG and EXR heightmaps, texture maps and 3D models of real-world terrain for Unreal Engine, Godot, Terrain3D, Blender and 3D printing.
 
@@ -23,46 +23,46 @@ You can export:
 
 **Contents**
 
-1.  [Quick start](https://manticorp.github.io/unrealheightmap/instructions.md#quick-start)
-2.  [Finding your way around](https://manticorp.github.io/unrealheightmap/instructions.md#layout)
-3.  [Finding a place and sharing links](https://manticorp.github.io/unrealheightmap/instructions.md#finding)
-4.  [Elevation data](https://manticorp.github.io/unrealheightmap/instructions.md#elevation-data)
-5.  [Output zoom and size](https://manticorp.github.io/unrealheightmap/instructions.md#size)
-6.  [Output formats](https://manticorp.github.io/unrealheightmap/instructions.md#formats)
-7.  [Tiled exports](https://manticorp.github.io/unrealheightmap/instructions.md#tiling)
-8.  [Rotated and custom-shaped areas](https://manticorp.github.io/unrealheightmap/instructions.md#rotation)
-9.  [Seamless tiling](https://manticorp.github.io/unrealheightmap/instructions.md#seamless)
-10.  [Normalisation](https://manticorp.github.io/unrealheightmap/instructions.md#normalisation)
-11.  [Water and extra texture maps](https://manticorp.github.io/unrealheightmap/instructions.md#extra-maps)
-12.  [Sea level](https://manticorp.github.io/unrealheightmap/instructions.md#sea-level)
-13.  [Carving roads, rivers and lakes](https://manticorp.github.io/unrealheightmap/instructions.md#carve)
-14.  [OpenStreetMap layers](https://manticorp.github.io/unrealheightmap/instructions.md#osm)
-15.  [Material painter](https://manticorp.github.io/unrealheightmap/instructions.md#painter)
-16.  [Real trees (treemap)](https://manticorp.github.io/unrealheightmap/instructions.md#trees)
-17.  [Scatter points](https://manticorp.github.io/unrealheightmap/instructions.md#scatter)
-18.  [Road and river splines](https://manticorp.github.io/unrealheightmap/instructions.md#splines)
-19.  [Albedo](https://manticorp.github.io/unrealheightmap/instructions.md#albedo)
-20.  [3D preview and 3D model export](https://manticorp.github.io/unrealheightmap/instructions.md#3d)
-21.  [3D printing extras](https://manticorp.github.io/unrealheightmap/instructions.md#printing)
-22.  [Contour lines](https://manticorp.github.io/unrealheightmap/instructions.md#contours)
-23.  [Elevation profile](https://manticorp.github.io/unrealheightmap/instructions.md#profile)
-24.  [Viewshed](https://manticorp.github.io/unrealheightmap/instructions.md#viewshed)
-25.  [Sunlight](https://manticorp.github.io/unrealheightmap/instructions.md#sunlight)
-26.  [Posters](https://manticorp.github.io/unrealheightmap/instructions.md#poster)
-27.  [Importing into Unreal Engine](https://manticorp.github.io/unrealheightmap/instructions.md#unreal)
-28.  [Godot, Terrain3D, Blender and Unity](https://manticorp.github.io/unrealheightmap/instructions.md#other-software)
-29.  [Georeferencing (QGIS and GIS)](https://manticorp.github.io/unrealheightmap/instructions.md#gis)
-30.  [FAQs and troubleshooting](https://manticorp.github.io/unrealheightmap/instructions.md#faq)
+1.  [Quick start](https://stefanho78.github.io/unrealheightmap/instructions.md#quick-start)
+2.  [Finding your way around](https://stefanho78.github.io/unrealheightmap/instructions.md#layout)
+3.  [Finding a place and sharing links](https://stefanho78.github.io/unrealheightmap/instructions.md#finding)
+4.  [Elevation data](https://stefanho78.github.io/unrealheightmap/instructions.md#elevation-data)
+5.  [Output zoom and size](https://stefanho78.github.io/unrealheightmap/instructions.md#size)
+6.  [Output formats](https://stefanho78.github.io/unrealheightmap/instructions.md#formats)
+7.  [Tiled exports](https://stefanho78.github.io/unrealheightmap/instructions.md#tiling)
+8.  [Rotated and custom-shaped areas](https://stefanho78.github.io/unrealheightmap/instructions.md#rotation)
+9.  [Seamless tiling](https://stefanho78.github.io/unrealheightmap/instructions.md#seamless)
+10.  [Normalisation](https://stefanho78.github.io/unrealheightmap/instructions.md#normalisation)
+11.  [Water and extra texture maps](https://stefanho78.github.io/unrealheightmap/instructions.md#extra-maps)
+12.  [Sea level](https://stefanho78.github.io/unrealheightmap/instructions.md#sea-level)
+13.  [Carving roads, rivers and lakes](https://stefanho78.github.io/unrealheightmap/instructions.md#carve)
+14.  [OpenStreetMap layers](https://stefanho78.github.io/unrealheightmap/instructions.md#osm)
+15.  [Material painter](https://stefanho78.github.io/unrealheightmap/instructions.md#painter)
+16.  [Real trees (treemap)](https://stefanho78.github.io/unrealheightmap/instructions.md#trees)
+17.  [Scatter points](https://stefanho78.github.io/unrealheightmap/instructions.md#scatter)
+18.  [Road and river splines](https://stefanho78.github.io/unrealheightmap/instructions.md#splines)
+19.  [Albedo](https://stefanho78.github.io/unrealheightmap/instructions.md#albedo)
+20.  [3D preview and 3D model export](https://stefanho78.github.io/unrealheightmap/instructions.md#3d)
+21.  [3D printing extras](https://stefanho78.github.io/unrealheightmap/instructions.md#printing)
+22.  [Contour lines](https://stefanho78.github.io/unrealheightmap/instructions.md#contours)
+23.  [Elevation profile](https://stefanho78.github.io/unrealheightmap/instructions.md#profile)
+24.  [Viewshed](https://stefanho78.github.io/unrealheightmap/instructions.md#viewshed)
+25.  [Sunlight](https://stefanho78.github.io/unrealheightmap/instructions.md#sunlight)
+26.  [Posters](https://stefanho78.github.io/unrealheightmap/instructions.md#poster)
+27.  [Importing into Unreal Engine](https://stefanho78.github.io/unrealheightmap/instructions.md#unreal)
+28.  [Godot, Terrain3D, Blender and Unity](https://stefanho78.github.io/unrealheightmap/instructions.md#other-software)
+29.  [Georeferencing (QGIS and GIS)](https://stefanho78.github.io/unrealheightmap/instructions.md#gis)
+30.  [FAQs and troubleshooting](https://stefanho78.github.io/unrealheightmap/instructions.md#faq)
 
 ## Quick start
 
 1.  **Find your area.** Type a place name in the search box, drag the map, or paste coordinates.
-2.  **Choose the elevation data.** Mapterhorn is the most detailed in most places. See [Elevation data](https://manticorp.github.io/unrealheightmap/instructions.md#elevation-data).
+2.  **Choose the elevation data.** Mapterhorn is the most detailed in most places. See [Elevation data](https://stefanho78.github.io/unrealheightmap/instructions.md#elevation-data).
 3.  **Set the output zoom and size.** The orange rectangle on the map shows exactly what will be exported.
 4.  **Choose a format.** For Unreal, use PNG 16-bit with Smart normalisation (the defaults).
 5.  **Click Generate Heightmap.** Your file downloads when it's ready. Any extra maps you ticked download with it, and the **Results** tab shows the Unreal scale values and links to the import helpers.
 
-![The map with an orange rectangle marking the export area](https://manticorp.github.io/unrealheightmap/public/im/mapview.png)
+![The map with an orange rectangle marking the export area](https://stefanho78.github.io/unrealheightmap/public/im/mapview.png)
 
 The orange rectangle shows the area that will be exported.
 
@@ -110,7 +110,7 @@ Type a mountain, valley, lake or town into **Search for a place** and pick a res
 
 ### Coordinates
 
-![Latitude and longitude inputs](https://manticorp.github.io/unrealheightmap/public/im/latlng_inputs.png)
+![Latitude and longitude inputs](https://stefanho78.github.io/unrealheightmap/public/im/latlng_inputs.png)
 
 Latitude and longitude inputs
 
@@ -140,7 +140,7 @@ Max output zoom
 
 AWS Terrain Tiles (Mapzen)
 
-Worldwide. Mostly 30 to 90 m, with 3 to 10 m in the USA. This was the original data source for the tool. It has some known errors, see [FAQs](https://manticorp.github.io/unrealheightmap/instructions.md#faq).
+Worldwide. Mostly 30 to 90 m, with 3 to 10 m in the USA. This was the original data source for the tool. It has some known errors, see [FAQs](https://stefanho78.github.io/unrealheightmap/instructions.md#faq).
 
 15
 
@@ -197,7 +197,7 @@ On Mars, the Moon and Mercury, OpenStreetMap layers (and everything built on the
 -   **Upscaling.** Where Mapterhorn only has 30 m data, higher output zooms are smoothly upscaled from it. After each export, a line under the result tells you how detailed the source data really was (in metres per pixel), and whether any of it was upscaled.
 -   **Surface model.** Copernicus measures the top of whatever is there, so dense forests and large buildings can show up as bumps. The lidar areas show bare ground.
 
-Data credits and licences are on the [License Info](https://manticorp.github.io/unrealheightmap/rights.md) page.
+Data credits and licences are on the [License Info](https://stefanho78.github.io/unrealheightmap/rights.md) page.
 
 ## Output zoom and size
 
@@ -264,7 +264,7 @@ A 2017 px export covers
 
 Away from the equator, multiply by cos(latitude). For example, at 46° (the Alps) each pixel covers about 70% of the ground shown in the table.
 
-**Default Sizes** lists Unreal Engine's recommended landscape sizes (such as 1009, 2017, 4033 and 8129) and powers of two (such as 1024 and 4096) for Godot, Terrain3D and others. A single export can be up to 8129 × 8129. For anything bigger, use [tiled exports](https://manticorp.github.io/unrealheightmap/instructions.md#tiling).
+**Default Sizes** lists Unreal Engine's recommended landscape sizes (such as 1009, 2017, 4033 and 8129) and powers of two (such as 1024 and 4096) for Godot, Terrain3D and others. A single export can be up to 8129 × 8129. For anything bigger, use [tiled exports](https://stefanho78.github.io/unrealheightmap/instructions.md#tiling).
 
 **Choosing a zoom.** There's no benefit to an output zoom much higher than the source data supports. Do a small test export first and read the source-detail line under the result. For 30 m data, zoom 12 to 13 is about the limit. For 1 m lidar, zoom 16 to 17 is worthwhile.
 
@@ -363,7 +363,7 @@ Like Regular, but ignores the extreme 0.1% of values, so one bad pixel in the so
 
 **Norm From / Norm To** set the black and white heights yourself, in metres. This is useful at the coast, where you can set Norm From to 0 so the sea floor doesn't use up the range, or when several separate exports need to share one height scale.
 
-After you generate, the height range is shown under the map, along with the Unreal scale values that reproduce real-world heights (see [Importing into Unreal Engine](https://manticorp.github.io/unrealheightmap/instructions.md#unreal)).
+After you generate, the height range is shown under the map, along with the Unreal scale values that reproduce real-world heights (see [Importing into Unreal Engine](https://stefanho78.github.io/unrealheightmap/instructions.md#unreal)).
 
 ### Examples
 
@@ -378,20 +378,20 @@ Smart
 Aizuwakamatsu  
 Without source error
 
-![Aizuwakamatsu, no normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_none.png)
+![Aizuwakamatsu, no normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_none.png)
 
-![Aizuwakamatsu, regular normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_regular.png)
+![Aizuwakamatsu, regular normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_regular.png)
 
-![Aizuwakamatsu, smart normalisation](https://manticorp.github.io/unrealheightmap/public/im/aizuwakamatsu_smart.png)
+![Aizuwakamatsu, smart normalisation](https://stefanho78.github.io/unrealheightmap/public/im/aizuwakamatsu_smart.png)
 
 Mt Fuji  
 With source error
 
-![Mt Fuji, no normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_none.png)
+![Mt Fuji, no normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_none.png)
 
-![Mt Fuji, regular normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_regular.png)
+![Mt Fuji, regular normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_regular.png)
 
-![Mt Fuji, smart normalisation](https://manticorp.github.io/unrealheightmap/public/im/mt_fuji_smart.png)
+![Mt Fuji, smart normalisation](https://stefanho78.github.io/unrealheightmap/public/im/mt_fuji_smart.png)
 
 ## Water and extra texture maps
 
@@ -484,7 +484,7 @@ The export adds, on the same grid as the heightmap:
 
 ## Albedo
 
-**Generate Albedo** exports a colour image of the same area, using whichever **Map Preview Type** is selected: satellite imagery, a topographic map, shaded relief, and so on. It lines up pixel for pixel with the heightmap. Check each map provider's licence before using it commercially (see [License Info](https://manticorp.github.io/unrealheightmap/rights.md)).
+**Generate Albedo** exports a colour image of the same area, using whichever **Map Preview Type** is selected: satellite imagery, a topographic map, shaded relief, and so on. It lines up pixel for pixel with the heightmap. Check each map provider's licence before using it commercially (see [License Info](https://stefanho78.github.io/unrealheightmap/rights.md)).
 
 ## 3D preview and 3D model export
 
@@ -562,7 +562,7 @@ Click the mountain button under the zoom controls on the map (or **Analysis → 
 
 **Export → Poster print** makes a print-ready shaded-relief map of the area as a PNG, with a title (from the search box unless you type one), coordinates, height range, a scale bar and a north arrow. Choose a style (classic relief, Swiss, night, blueprint, vintage, red planet), paper size (A4 to A1, square, a 16:9 wallpaper, or **Custom size** in mm, cm or inches), resolution (300 dpi for print shops) and contour spacing. **Relief exaggeration** deepens the shading for gentle landscapes. A live preview in the panel updates as you change the options, so you only need to export once you're happy. **Include unrealheightmap credit** adds a small "Generated with unrealheightmap" line in the bottom margin, and **Include QR code link** adds a QR code in the poster's colours that reopens unrealheightmap with the same area and settings. Untick either to leave it off.
 
-**Step-by-step guides:** the [Import Guides](https://manticorp.github.io/unrealheightmap/guides.md) cover [Unreal Engine](https://manticorp.github.io/unrealheightmap/guide-unreal.md), [Blender](https://manticorp.github.io/unrealheightmap/guide-blender.md), [Godot](https://manticorp.github.io/unrealheightmap/guide-godot.md), [Unity](https://manticorp.github.io/unrealheightmap/guide-unity.md), [QGIS, Gaea, World Machine and Houdini](https://manticorp.github.io/unrealheightmap/guide-other.md) and [3D printing](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md) in depth. The sections below are short summaries.
+**Step-by-step guides:** the [Import Guides](https://stefanho78.github.io/unrealheightmap/guides.md) cover [Unreal Engine](https://stefanho78.github.io/unrealheightmap/guide-unreal.md), [Blender](https://stefanho78.github.io/unrealheightmap/guide-blender.md), [Godot](https://stefanho78.github.io/unrealheightmap/guide-godot.md), [Unity](https://stefanho78.github.io/unrealheightmap/guide-unity.md), [QGIS, Gaea, World Machine and Houdini](https://stefanho78.github.io/unrealheightmap/guide-other.md) and [3D printing](https://stefanho78.github.io/unrealheightmap/guide-3d-printing.md) in depth. The sections below are short summaries.
 
 ## Importing into Unreal Engine
 
@@ -597,9 +597,9 @@ There's a strange spike, pit or stripe in my heightmap. Why?
 
 Some source tiles have errors, mostly in the AWS / Mapzen data. Try switching **Elevation Data** to Mapterhorn. You can also set the map preview to "Terrarium" at the same zoom to see whether the artefact is in the source. Smart normalisation stops a single bad value from ruining the height range.
 
-![Example error from Mapzen source data in grayscale](https://manticorp.github.io/unrealheightmap/public/im/actual_error_grayscale.png)
+![Example error from Mapzen source data in grayscale](https://stefanho78.github.io/unrealheightmap/public/im/actual_error_grayscale.png)
 
-![Example error from Mapzen source data in Terrarium format](https://manticorp.github.io/unrealheightmap/public/im/actual_error_terrarium.png)
+![Example error from Mapzen source data in Terrarium format](https://stefanho78.github.io/unrealheightmap/public/im/actual_error_terrarium.png)
 
 My terrain looks blurry or terraced at high zoom.
 
@@ -627,7 +627,7 @@ The output from [heightmapper](http://tangrams.github.io/heightmapper) is 8-bit 
 
 Can I use the exports commercially?
 
-The elevation data is openly licensed, but you need to credit the sources. Map imagery used for albedo depends on the provider. See [License Info](https://manticorp.github.io/unrealheightmap/rights.md).
+The elevation data is openly licensed, but you need to credit the sources. Map imagery used for albedo depends on the provider. See [License Info](https://stefanho78.github.io/unrealheightmap/rights.md).
 
 How can I support the project?
 
@@ -637,13 +637,13 @@ Map tile services cost money at this tool's scale. If it's useful to you, [buyin
 ---
 
 <!-- Generated from guides.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guides.html
+Source: https://stefanho78.github.io/unrealheightmap/guides.html
 Title: Import Guides · 16/32 Bit Heightmap Generator
 Summary: Step-by-step guides for importing real-world heightmaps, texture maps and 3D models into Unreal Engine, Blender, Godot, Unity, QGIS, Gaea, Houdini and 3D printing slicers.
 
 # Import Guides
 
-These guides go further than the [main documentation](https://manticorp.github.io/unrealheightmap/instructions.md). Each one covers which export settings to choose, how to get true real-world scale, and how to use the extra texture maps in that program.
+These guides go further than the [main documentation](https://stefanho78.github.io/unrealheightmap/instructions.md). Each one covers which export settings to choose, how to get true real-world scale, and how to use the extra texture maps in that program.
 
 [
 
@@ -651,7 +651,7 @@ These guides go further than the [main documentation](https://manticorp.github.i
 
 Landscape import with exact Z scale, tiled World Partition imports, weightmap layers, a landscape material and water.
 
-](https://manticorp.github.io/unrealheightmap/guide-unreal.md)
+](https://stefanho78.github.io/unrealheightmap/guide-unreal.md)
 
 [
 
@@ -659,7 +659,7 @@ Landscape import with exact Z scale, tiled World Partition imports, weightmap la
 
 Displacement in metres, Cycles adaptive subdivision, Geometry Nodes, importing meshes, and draping albedo and normal maps.
 
-](https://manticorp.github.io/unrealheightmap/guide-blender.md)
+](https://stefanho78.github.io/unrealheightmap/guide-blender.md)
 
 [
 
@@ -667,7 +667,7 @@ Displacement in metres, Cycles adaptive subdivision, Geometry Nodes, importing m
 
 Terrain3D and HTerrain imports, height scale maths, texture layers, and plugin-free meshes and collision.
 
-](https://manticorp.github.io/unrealheightmap/guide-godot.md)
+](https://stefanho78.github.io/unrealheightmap/guide-godot.md)
 
 [
 
@@ -675,7 +675,7 @@ Terrain3D and HTerrain imports, height scale maths, texture layers, and plugin-f
 
 Converting to RAW, Terrain sizing in metres, terrain layers from the masks, and importing GLB meshes.
 
-](https://manticorp.github.io/unrealheightmap/guide-unity.md)
+](https://stefanho78.github.io/unrealheightmap/guide-unity.md)
 
 [
 
@@ -683,7 +683,7 @@ Converting to RAW, Terrain sizing in metres, terrain layers from the masks, and 
 
 Georeferenced imports for GIS, terrain tools for erosion and detailing, and editing 16-bit files without banding.
 
-](https://manticorp.github.io/unrealheightmap/guide-other.md)
+](https://stefanho78.github.io/unrealheightmap/guide-other.md)
 
 [
 
@@ -691,7 +691,7 @@ Georeferenced imports for GIS, terrain tools for erosion and detailing, and edit
 
 Sizing, height exaggeration and base thickness, plus slicer settings for crisp terrain prints.
 
-](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md)
+](https://stefanho78.github.io/unrealheightmap/guide-3d-printing.md)
 
 [
 
@@ -699,7 +699,7 @@ Sizing, height exaggeration and base thickness, plus slicer settings for crisp t
 
 Viele Heightmaps in einem Durchgang aus einer CSV-Datei: Vorschau prüfen, Ausgabe wählen, Protokoll lesen. Anleitung auf Deutsch.
 
-](https://manticorp.github.io/unrealheightmap/guide-batch.md)
+](https://stefanho78.github.io/unrealheightmap/guide-batch.md)
 
 ## Before you start: which export?
 
@@ -798,7 +798,7 @@ After you click Generate, the tool shows the **height range** (lowest and highes
 ---
 
 <!-- Generated from guide-unreal.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-unreal.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-unreal.html
 Title: Unreal Engine Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Unreal Engine 5 landscapes at true scale: Z scale maths, tiled World Partition imports, weightmap layers, landscape materials, water and Nanite.
 
@@ -806,16 +806,16 @@ Summary: Import real-world heightmaps into Unreal Engine 5 landscapes at true sc
 
 This guide covers Unreal Engine 5.4 to 5.7. You'll get a landscape at true real-world scale and absolute height, with material layers driven by the exported masks. Where Epic's documentation doesn't cover a detail, the guide says so.
 
-1.  [Export settings](https://manticorp.github.io/unrealheightmap/guide-unreal.md#export)
-2.  [Creating the landscape](https://manticorp.github.io/unrealheightmap/guide-unreal.md#import)
-3.  [Getting the scale exactly right](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale)
-4.  [Big worlds: tiled import and World Partition](https://manticorp.github.io/unrealheightmap/guide-unreal.md#tiled)
-5.  [Material layers from the masks](https://manticorp.github.io/unrealheightmap/guide-unreal.md#layers)
-6.  [A starter landscape material](https://manticorp.github.io/unrealheightmap/guide-unreal.md#material)
-7.  [Water](https://manticorp.github.io/unrealheightmap/guide-unreal.md#water)
-8.  [Nanite, virtual textures and large worlds](https://manticorp.github.io/unrealheightmap/guide-unreal.md#performance)
-9.  [Importing GLB/OBJ meshes instead](https://manticorp.github.io/unrealheightmap/guide-unreal.md#meshes)
-10.  [Troubleshooting](https://manticorp.github.io/unrealheightmap/guide-unreal.md#troubleshooting)
+1.  [Export settings](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#export)
+2.  [Creating the landscape](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#import)
+3.  [Getting the scale exactly right](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale)
+4.  [Big worlds: tiled import and World Partition](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#tiled)
+5.  [Material layers from the masks](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#layers)
+6.  [A starter landscape material](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#material)
+7.  [Water](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#water)
+8.  [Nanite, virtual textures and large worlds](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#performance)
+9.  [Importing GLB/OBJ meshes instead](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#meshes)
+10.  [Troubleshooting](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#troubleshooting)
 
 ## 1\. Export settings
 
@@ -1024,7 +1024,7 @@ The Z scale doesn't match the export. Use the tool's `Z` value, which depends on
 
 Everything is the right shape but at the wrong height
 
-Set Location Z to the midpoint of the height range × 100 (see [Getting the scale exactly right](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale)).
+Set Location Z to the midpoint of the height range × 100 (see [Getting the scale exactly right](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale)).
 
 The landscape is mirrored or north is in the wrong place
 
@@ -1032,7 +1032,7 @@ Image rows run along Unreal's +Y axis, so looking down in the Top view, north is
 
 The import is huge or slow
 
-Check the component count. Fit To Data sometimes picks far more components than needed. Use the table in [Creating the landscape](https://manticorp.github.io/unrealheightmap/guide-unreal.md#import). The maximum is 32 × 32 components.
+Check the component count. Fit To Data sometimes picks far more components than needed. Use the table in [Creating the landscape](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#import). The maximum is 32 × 32 components.
 
 ## References
 
@@ -1047,7 +1047,7 @@ Check the component count. Fit To Data sometimes picks far more components than 
 ---
 
 <!-- Generated from guide-blender.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-blender.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-blender.html
 Title: Blender Guide · 16/32 Bit Heightmap Generator
 Summary: Use real-world heightmaps in Blender at true scale: Displace modifier maths, Cycles adaptive subdivision, Geometry Nodes, mesh import, albedo and normal maps, BlenderGIS.
 
@@ -1055,12 +1055,12 @@ Summary: Use real-world heightmaps in Blender at true scale: Displace modifier m
 
 This guide is written for Blender 4.2 LTS to 5.x, and notes where the versions differ. There are four ways to get terrain in, from simplest to most flexible:
 
-1.  [Import a ready-made mesh](https://manticorp.github.io/unrealheightmap/guide-blender.md#mesh) (OBJ/GLB). Quickest, with true scale automatically.
-2.  [Displace modifier](https://manticorp.github.io/unrealheightmap/guide-blender.md#displace) on a plane. Editable, and works in EEVEE and Cycles.
-3.  [Cycles shader displacement with adaptive subdivision](https://manticorp.github.io/unrealheightmap/guide-blender.md#adaptive). The most detail for the least memory, for final renders.
-4.  [Geometry Nodes](https://manticorp.github.io/unrealheightmap/guide-blender.md#geonodes). Procedural, one vertex per pixel, easy to scatter on.
+1.  [Import a ready-made mesh](https://stefanho78.github.io/unrealheightmap/guide-blender.md#mesh) (OBJ/GLB). Quickest, with true scale automatically.
+2.  [Displace modifier](https://stefanho78.github.io/unrealheightmap/guide-blender.md#displace) on a plane. Editable, and works in EEVEE and Cycles.
+3.  [Cycles shader displacement with adaptive subdivision](https://stefanho78.github.io/unrealheightmap/guide-blender.md#adaptive). The most detail for the least memory, for final renders.
+4.  [Geometry Nodes](https://stefanho78.github.io/unrealheightmap/guide-blender.md#geonodes). Procedural, one vertex per pixel, easy to scatter on.
 
-Then: [materials from the albedo and maps](https://manticorp.github.io/unrealheightmap/guide-blender.md#materials), [BlenderGIS](https://manticorp.github.io/unrealheightmap/guide-blender.md#blendergis), [performance](https://manticorp.github.io/unrealheightmap/guide-blender.md#performance) and [troubleshooting](https://manticorp.github.io/unrealheightmap/guide-blender.md#troubleshooting).
+Then: [materials from the albedo and maps](https://stefanho78.github.io/unrealheightmap/guide-blender.md#materials), [BlenderGIS](https://stefanho78.github.io/unrealheightmap/guide-blender.md#blendergis), [performance](https://stefanho78.github.io/unrealheightmap/guide-blender.md#performance) and [troubleshooting](https://stefanho78.github.io/unrealheightmap/guide-blender.md#troubleshooting).
 
 ## The numbers you'll need
 
@@ -1077,14 +1077,14 @@ Black in the PNG is the lowest point and white is the highest. Blender reads a 1
 
 1.  In the tool, click **Export 3D Model** with Format **GLB** (or OBJ), Shape **Top surface only** and Scale **Real world (metres)**. A mesh resolution of 1024 to 2048 is good for close-ups.
 2.  In Blender, use **File → Import → glTF 2.0 (.glb/.gltf)** or **Wavefront (.obj)**. Both convert the Y-up file to Blender's Z-up automatically with the default axis settings.
-3.  The mesh is centred on the origin, in metres, at true proportions. Its UVs cover the top 0 to 1, so the albedo and normal map line up directly (see [materials](https://manticorp.github.io/unrealheightmap/guide-blender.md#materials)).
+3.  The mesh is centred on the origin, in metres, at true proportions. Its UVs cover the top 0 to 1, so the albedo and normal map line up directly (see [materials](https://stefanho78.github.io/unrealheightmap/guide-blender.md#materials)).
 
 For an STL made for printing (in millimetres), set the importer's **Scale** to 0.001 to see it at real print size in Blender's metre units.
 
 ## 2\. Displace modifier on a plane
 
 1.  **Add → Mesh → Plane.** In the N panel, set **Dimensions** X and Y to the area's width and height in metres, then apply the scale (**Ctrl+A → Scale**).
-2.  Add a **Subdivision Surface** modifier set to **Simple**. Each level quadruples the faces: level 10 gives 1024 × 1024. For one vertex per pixel on big maps, subdivide in Edit Mode instead (Subdivide with Number of Cuts), or use [Geometry Nodes](https://manticorp.github.io/unrealheightmap/guide-blender.md#geonodes).
+2.  Add a **Subdivision Surface** modifier set to **Simple**. Each level quadruples the faces: level 10 gives 1024 × 1024. For one vertex per pixel on big maps, subdivide in Edit Mode instead (Subdivide with Number of Cuts), or use [Geometry Nodes](https://stefanho78.github.io/unrealheightmap/guide-blender.md#geonodes).
 3.  Add a **Displace** modifier below it:
     -   **Texture**: New → Image or Movie → open the 16-bit PNG.
     -   **Coordinates**: `UV`. The plane's UVs already cover 0 to 1.
@@ -1191,7 +1191,7 @@ Imported meshes are already correct. For a plane you made yourself, check you di
 ---
 
 <!-- Generated from guide-godot.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-godot.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-godot.html
 Title: Godot Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Godot 4 with Terrain3D or HTerrain at true scale, plus plugin-free meshes and HeightMapShape3D collision.
 
@@ -1199,9 +1199,9 @@ Summary: Import real-world heightmaps into Godot 4 with Terrain3D or HTerrain at
 
 Godot has no built-in terrain system. You have three good options:
 
--   [**Terrain3D**](https://manticorp.github.io/unrealheightmap/guide-godot.md#terrain3d): a high-performance C++ terrain with clipmap LOD, sculpting and texture painting. It handles any size and is the best choice for big worlds.
--   [**HTerrain**](https://manticorp.github.io/unrealheightmap/guide-godot.md#hterrain): a GDScript plugin, simple to set up, up to 4097 × 4097.
--   [**No plugin**](https://manticorp.github.io/unrealheightmap/guide-godot.md#no-plugin): a GLB mesh plus collision. Good for small areas, backdrops and prototypes.
+-   [**Terrain3D**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#terrain3d): a high-performance C++ terrain with clipmap LOD, sculpting and texture painting. It handles any size and is the best choice for big worlds.
+-   [**HTerrain**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#hterrain): a GDScript plugin, simple to set up, up to 4097 × 4097.
+-   [**No plugin**](https://stefanho78.github.io/unrealheightmap/guide-godot.md#no-plugin): a GLB mesh plus collision. Good for small areas, backdrops and prototypes.
 
 ## Step 0: Choose the heightmap file
 
@@ -1354,7 +1354,7 @@ Image row 1 (north) maps to −Z in Godot. If your project treats +Z as north, r
 ---
 
 <!-- Generated from guide-unity.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-unity.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-unity.html
 Title: Unity Guide · 16/32 Bit Heightmap Generator
 Summary: Import real-world heightmaps into Unity Terrain at true scale: converting to 16-bit RAW, terrain sizing, splatmaps from height bands, and GLB meshes with glTFast.
 
@@ -1460,7 +1460,7 @@ All tiles from one tiled export share one height scale, so give every Terrain th
 ---
 
 <!-- Generated from guide-3d-printing.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-3d-printing.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-3d-printing.html
 Title: 3D Printing Guide · 16/32 Bit Heightmap Generator
 Summary: Print real-world terrain: choosing area, size, height exaggeration and base thickness, then slicing in PrusaSlicer, Bambu Studio or Cura.
 
@@ -1549,7 +1549,7 @@ The slicer says the mesh has errors
 ---
 
 <!-- Generated from guide-other.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-other.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-other.html
 Title: QGIS, Gaea, World Machine & Houdini Guide · 16/32 Bit Heightmap Generator
 Summary: Use real-world heightmaps in QGIS (georeferenced, rescaled to metres), Gaea, World Machine, Houdini, Photoshop and Substance Designer.
 
@@ -1557,11 +1557,11 @@ Summary: Use real-world heightmaps in QGIS (georeferenced, rescaled to metres), 
 
 All of these start from the **16-bit PNG** export with **Smart** normalisation. Note the **height range** (lowest and highest in metres) and the **metres per pixel** shown after generating.
 
--   [QGIS and GDAL](https://manticorp.github.io/unrealheightmap/guide-other.md#qgis)
--   [Gaea](https://manticorp.github.io/unrealheightmap/guide-other.md#gaea)
--   [World Machine](https://manticorp.github.io/unrealheightmap/guide-other.md#worldmachine)
--   [Houdini](https://manticorp.github.io/unrealheightmap/guide-other.md#houdini)
--   [Photoshop, GIMP and Substance Designer](https://manticorp.github.io/unrealheightmap/guide-other.md#editors)
+-   [QGIS and GDAL](https://stefanho78.github.io/unrealheightmap/guide-other.md#qgis)
+-   [Gaea](https://stefanho78.github.io/unrealheightmap/guide-other.md#gaea)
+-   [World Machine](https://stefanho78.github.io/unrealheightmap/guide-other.md#worldmachine)
+-   [Houdini](https://stefanho78.github.io/unrealheightmap/guide-other.md#houdini)
+-   [Photoshop, GIMP and Substance Designer](https://stefanho78.github.io/unrealheightmap/guide-other.md#editors)
 
 ## QGIS and GDAL
 
@@ -1607,7 +1607,7 @@ Use Gaea to add erosion, snow and detail on top of real terrain, then export map
 2.  Add a **File** node and load the 16-bit PNG. Gaea stores heights from 0 to 1 internally and multiplies them by the terrain Height, so a normalised PNG maps directly to true relative heights.
 3.  Keep the source unclamped. Gaea's docs suggest **Raw** scale for most files.
 4.  Add erosion nodes. Because the scale is real, erosion and flow features come out at plausible sizes.
-5.  Export at Unreal sizes (2017, 4033) for Unreal, and use the same Z scale maths as in the [Unreal guide](https://manticorp.github.io/unrealheightmap/guide-unreal.md#scale). The range is the Gaea terrain Height.
+5.  Export at Unreal sizes (2017, 4033) for Unreal, and use the same Z scale maths as in the [Unreal guide](https://stefanho78.github.io/unrealheightmap/guide-unreal.md#scale). The range is the Gaea terrain Height.
 
 Gaea's docs also describe a _Match / Correct Heights_ recipe for terrains that need absolute altitudes. See the [Gaea documentation](https://docs.gaea.app).
 
@@ -1643,7 +1643,7 @@ The rule for all of them: **never let the heightmap drop to 8 bits**. One 8-bit 
 ---
 
 <!-- Generated from guide-batch.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/guide-batch.html
+Source: https://stefanho78.github.io/unrealheightmap/guide-batch.html
 Title: Batch-Modus (CSV): Anleitung · 16/32 Bit Heightmap Generator
 Summary: Viele Heightmaps in einem Durchgang: CSV-Datei vorbereiten und laden, Vorschau prüfen, Ausgabe wählen (Ordner, ZIP oder Einzeldownloads), Batch starten und das Protokoll batch-report.csv lesen.
 
@@ -1651,13 +1651,13 @@ Summary: Viele Heightmaps in einem Durchgang: CSV-Datei vorbereiten und laden, V
 
 Anleitung für Version 0.1.0. Diese Seite führt Schritt für Schritt durch den ersten Batch-Lauf. Alle Spalten, Prüfregeln und Grenzen im Detail stehen im Nachschlagewerk [docs/batch.md](https://github.com/StefanHo78/unrealheightmap/blob/feature/batch-csv/docs/batch.md).
 
--   [Übersicht](https://manticorp.github.io/unrealheightmap/guide-batch.md#uebersicht)
--   [Wie es funktioniert](https://manticorp.github.io/unrealheightmap/guide-batch.md#funktionsweise)
--   [Bedienung in neun Schritten](https://manticorp.github.io/unrealheightmap/guide-batch.md#bedienung)
--   [Dateinamen, Georeferenz und Protokoll](https://manticorp.github.io/unrealheightmap/guide-batch.md#details)
--   [Bekannte Einschränkungen](https://manticorp.github.io/unrealheightmap/guide-batch.md#einschraenkungen)
--   [Tipps](https://manticorp.github.io/unrealheightmap/guide-batch.md#tipps)
--   [Version](https://manticorp.github.io/unrealheightmap/guide-batch.md#version)
+-   [Übersicht](https://stefanho78.github.io/unrealheightmap/guide-batch.md#uebersicht)
+-   [Wie es funktioniert](https://stefanho78.github.io/unrealheightmap/guide-batch.md#funktionsweise)
+-   [Bedienung in neun Schritten](https://stefanho78.github.io/unrealheightmap/guide-batch.md#bedienung)
+-   [Dateinamen, Georeferenz und Protokoll](https://stefanho78.github.io/unrealheightmap/guide-batch.md#details)
+-   [Bekannte Einschränkungen](https://stefanho78.github.io/unrealheightmap/guide-batch.md#einschraenkungen)
+-   [Tipps](https://stefanho78.github.io/unrealheightmap/guide-batch.md#tipps)
+-   [Version](https://stefanho78.github.io/unrealheightmap/guide-batch.md#version)
 
 ## Übersicht
 
@@ -1681,7 +1681,7 @@ Der Batch nutzt dieselbe Exportfunktion wie der Button **„Generate Heightmap�
 
 ### Schritt 1: Reiter „Batch“ öffnen
 
-1.  Die [App](https://manticorp.github.io/unrealheightmap/index.html) im Browser öffnen.
+1.  Die [App](https://stefanho78.github.io/unrealheightmap/index.html) im Browser öffnen.
 2.  In der rechten Seitenleiste oben in der Reiterleiste ganz rechts den Reiter **„Batch“** (Symbol ☰) anklicken.
 3.  Der Bereich trägt die Überschrift **„Batch (CSV) · v0.1.0“** und hat vier Abschnitte: „CSV-Datei“, „Vorschau“, „Ausgabe“ und „Lauf“.
 
@@ -1757,7 +1757,7 @@ Zeilen, die mit `#` beginnen, gelten als Kommentar und werden übersprungen.
 
 ### Schritt 4: Vorschau lesen
 
-![Abschnitte „CSV-Datei“ und „Vorschau“ nach dem Laden einer Testdatei mit vier Zeilen: drei Zeilen mit „OK“, eine Zeile mit „Fehler“ und dem Hinweis „übersprungen“](https://manticorp.github.io/unrealheightmap/docs/features/img/batch-vorschau.png)
+![Abschnitte „CSV-Datei“ und „Vorschau“ nach dem Laden einer Testdatei mit vier Zeilen: drei Zeilen mit „OK“, eine Zeile mit „Fehler“ und dem Hinweis „übersprungen“](https://stefanho78.github.io/unrealheightmap/docs/features/img/batch-vorschau.png)
 
 Vorschau nach dem Laden einer Testdatei mit vier Zeilen: drei mit „OK“, eine mit „Fehler“ (übersprungen).
 
@@ -1819,7 +1819,7 @@ Ist „Batch starten“ ausgegraut, steht darunter der Grund, z. B. „Bitte zue
 
 ### Schritt 7: Fortschritt beobachten oder abbrechen
 
-![Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“: Ergebnis-Kasten „Fertig nach 7,5 s: 3 erfolgreich, 0 mit Fehler, 1 übersprungen.“ und Button „Protokoll herunterladen“](https://manticorp.github.io/unrealheightmap/docs/features/img/batch-lauf.png)
+![Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“: Ergebnis-Kasten „Fertig nach 7,5 s: 3 erfolgreich, 0 mit Fehler, 1 übersprungen.“ und Button „Protokoll herunterladen“](https://stefanho78.github.io/unrealheightmap/docs/features/img/batch-lauf.png)
 
 Abschnitte „Ausgabe“ und „Lauf“ nach einem Lauf im Modus „Einzelne Downloads“.
 
@@ -1983,7 +1983,7 @@ Diese Anleitung beschreibt den Batch-Modus in **Version 0.1.0** (2026-12-18), er
 ---
 
 <!-- Generated from examples.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/examples.html
+Source: https://stefanho78.github.io/unrealheightmap/examples.html
 Title: Examples · 16/32 Bit Heightmap Generator
 Summary: Things people have made with heightmaps from the 16/32 Bit Heightmap Generator, including real-terrain snowmobile maps for the game Sledders.
 
@@ -2006,49 +2006,49 @@ The process: find a real place worth riding, export a DEM of it here, then work 
 
 [
 
-![Snow-covered mountains and pine forest in the Whistler map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/whistler-1.jpg)
+![Snow-covered mountains and pine forest in the Whistler map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/whistler-1.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/whistler-1.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/whistler-1.jpg)
 
 Whistler
 
 [
 
-![A snowmobile carving a track across an open slope in the Jackson Hole map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/jackson-hole-1.jpg)
+![A snowmobile carving a track across an open slope in the Jackson Hole map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/jackson-hole-1.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/jackson-hole-1.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/jackson-hole-1.jpg)
 
 Jackson Hole
 
 [
 
-![A jagged snowy ridge behind a line of pines in the Aspen map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/aspen-1.jpg)
+![A jagged snowy ridge behind a line of pines in the Aspen map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/aspen-1.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/aspen-1.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/aspen-1.jpg)
 
 Aspen
 
 [
 
-![Wind-sculpted bowls and ridges in the Jackson Hole map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/jackson-hole-2.jpg)
+![Wind-sculpted bowls and ridges in the Jackson Hole map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/jackson-hole-2.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/jackson-hole-2.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/jackson-hole-2.jpg)
 
 Jackson Hole
 
 [
 
-![A valley of snowy forest under distant peaks in the Whistler map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/whistler-2.jpg)
+![A valley of snowy forest under distant peaks in the Whistler map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/whistler-2.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/whistler-2.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/whistler-2.jpg)
 
 Whistler
 
 [
 
-![A rider stopped on a summit ridge in the Aspen map](https://manticorp.github.io/unrealheightmap/public/examples/sledders/aspen-2.jpg)
+![A rider stopped on a summit ridge in the Aspen map](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/aspen-2.jpg)
 
-](https://manticorp.github.io/unrealheightmap/public/examples/sledders/aspen-2.jpg)
+](https://stefanho78.github.io/unrealheightmap/public/examples/sledders/aspen-2.jpg)
 
 Aspen
 
@@ -2056,21 +2056,21 @@ You can see more of these maps being ridden in [DeNard420's clips on Medal](http
 
 ## Grand Canyon in Unreal Engine 5.1 (64km)
 
-[Find it yourself here](https://manticorp.github.io/unrealheightmap/index.html#lat=36.18112&lng=-112.021&z=10&oz=14&w=8129&h=8129)
+[Find it yourself here](https://stefanho78.github.io/unrealheightmap/index.html#lat=36.18112&lng=-112.021&z=10&oz=14&w=8129&h=8129)
 
 ### Images
 
 [
 
-![](https://manticorp.github.io/unrealheightmap/public/im/grand_canyon_heightmap_sm.png)
+![](https://stefanho78.github.io/unrealheightmap/public/im/grand_canyon_heightmap_sm.png)
 
-](https://manticorp.github.io/unrealheightmap/public/im/grand_canyon_heightmap_sm.png)
+](https://stefanho78.github.io/unrealheightmap/public/im/grand_canyon_heightmap_sm.png)
 
 [
 
-![](https://manticorp.github.io/unrealheightmap/public/im/grand_canyon_desserty.png)
+![](https://stefanho78.github.io/unrealheightmap/public/im/grand_canyon_desserty.png)
 
-](https://manticorp.github.io/unrealheightmap/public/im/grand_canyon_desserty.png)
+](https://stefanho78.github.io/unrealheightmap/public/im/grand_canyon_desserty.png)
 
 ### Video
 
@@ -2078,7 +2078,7 @@ You can see more of these maps being ridden in [DeNard420's clips on Medal](http
 ---
 
 <!-- Generated from rights.html by scripts/build-agent-docs.js. Do not edit by hand. -->
-Source: https://manticorp.github.io/unrealheightmap/rights.html
+Source: https://stefanho78.github.io/unrealheightmap/rights.html
 Title: Data Licences · 16/32 Bit Heightmap Generator
 Summary: Licences, attribution and usage rights for the elevation data and map imagery used by the 16/32 Bit Heightmap Generator.
 
