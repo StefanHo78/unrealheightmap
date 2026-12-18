@@ -21,6 +21,7 @@ Example link (Grand Canyon, 64 km, 8129 x 8129): https://manticorp.github.io/unr
 - [Unity](https://manticorp.github.io/unrealheightmap/guide-unity.md): RAW conversion, Terrain sizing, splatmaps
 - [QGIS, Gaea, World Machine, Houdini and image editors](https://manticorp.github.io/unrealheightmap/guide-other.md)
 - [3D printing](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md)
+- [Batch mode (CSV), in German](https://manticorp.github.io/unrealheightmap/guide-batch.md): many heightmaps from one CSV file, preview, output modes, report (fork feature, v0.1.0)
 
 ## Other
 

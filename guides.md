@@ -55,6 +55,14 @@ Sizing, height exaggeration and base thickness, plus slicer settings for crisp t
 
 ](https://manticorp.github.io/unrealheightmap/guide-3d-printing.md)
 
+[
+
+## Batch-Modus (CSV)
+
+Viele Heightmaps in einem Durchgang aus einer CSV-Datei: Vorschau prüfen, Ausgabe wählen, Protokoll lesen. Anleitung auf Deutsch.
+
+](https://manticorp.github.io/unrealheightmap/guide-batch.md)
+
 ## Before you start: which export?
 
 Target

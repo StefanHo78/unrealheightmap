@@ -19,7 +19,7 @@ const SITE = 'https://manticorp.github.io/unrealheightmap/';
 // Pages mirrored to Markdown, in the order they appear in llms-full.txt.
 const PAGES = [
   'instructions', 'guides', 'guide-unreal', 'guide-blender', 'guide-godot', 'guide-unity',
-  'guide-3d-printing', 'guide-other', 'examples', 'rights',
+  'guide-3d-printing', 'guide-other', 'guide-batch', 'examples', 'rights',
 ];
 
 const buildUrlParams = () => {
@@ -103,6 +103,8 @@ const structuredData = (page, root, title, description) => {
   const url = pageUrl(page);
   const h1 = root.querySelector('h1') ? textOf(root.querySelector('h1')) : title;
   const publisher = {'@type': 'Organization', name: 'unrealheightmap', url: SITE};
+  // Page language from <html lang>, so a German page is not labelled English
+  const lang = root.querySelector('html')?.getAttribute('lang') || 'en';
   const data = [];
 
   if (page === 'index') {
@@ -144,7 +146,7 @@ const structuredData = (page, root, title, description) => {
   if (page === 'instructions' || page.startsWith('guide-')) {
     data.push({
       '@context': 'https://schema.org', '@type': 'TechArticle', headline: h1, description, url,
-      inLanguage: 'en', author: AUTHOR, publisher, isAccessibleForFree: true,
+      inLanguage: lang, author: AUTHOR, publisher, isAccessibleForFree: true,
       isPartOf: {'@type': 'WebApplication', name: APP_NAME, url: SITE},
       proficiencyLevel: page === 'instructions' ? 'Beginner' : 'Expert',
     });
