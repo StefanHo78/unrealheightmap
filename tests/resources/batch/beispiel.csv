@@ -1,0 +1,4 @@
+name;lat;lng;oz;w;h;dem;fmt;norm;nfrom;nto;rot
+grand_canyon_8k;36.18112;-112.021;14;8129;8129;aws;png16;smart;;;0
+harz_brocken_4k;51.7991;10.6156;13;4033;4033;aws;png16;regular;;;0
+alpen_zugspitze_2k;47.4211;10.9853;13;2017;2017;mapterhorn;png16;off;500;3000;15
