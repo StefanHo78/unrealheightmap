@@ -30,6 +30,7 @@ $custom-colors: (
 @import "~bulma/bulma";
 @import "overrides";
 @import "app";
+@import "batch";
 
 .flag {
   font-family: "Twemoji Country Flags", Lato, "Helvetica Neue", Helvetica, Arial, sans-serif;

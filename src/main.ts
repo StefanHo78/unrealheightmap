@@ -7,6 +7,7 @@ import footer from "./templates/footer.html";
 
 import $ from "jquery";
 import App from "./app";
+import {mountBatchPanel} from "./batch/ui";
 import {trackLinkClicks} from "./analytics";
 
 $('body').prepend(header);
@@ -38,6 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const app = new App({container});
     //@ts-ignore
     window.app = app;
+    // CSV batch tab (see src/batch/)
+    mountBatchPanel(app.tabs.panel('batch'), app);
 
   }
 });

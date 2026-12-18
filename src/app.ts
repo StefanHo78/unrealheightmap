@@ -144,6 +144,8 @@ const TABS = [
   {id: 'model', label: '3D & Print', icon: '⬢'},
   {id: 'export', label: 'Export', icon: '⤓'},
   {id: 'results', label: 'Results', icon: '✓'},
+  // CSV batch (src/batch/ui.ts, mounted in main.ts); not remembered so editor links open the normal view
+  {id: 'batch', label: 'Batch', icon: '☰', remember: false},
 ];
 
 /** Summary of Mapterhorn's sources (https://download.mapterhorn.com/attribution.json). */

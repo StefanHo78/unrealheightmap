@@ -31,7 +31,8 @@ export const tippyDefaults : Partial<Props> = {
   onShow: fitTooltipHeight,
 };
 
-export type TabDef = {id: string, label: string, icon: string};
+/** remember: false keeps the tab out of the remembered tab, so a new page opens on the last other tab. */
+export type TabDef = {id: string, label: string, icon: string, remember?: boolean};
 
 /** Read/write a remembered UI preference, ignoring blocked storage. */
 export const pref = {
@@ -50,11 +51,13 @@ export class Tabs {
   onChange?: (id: string) => void;
   private panelEls: {[id: string]: JQuery<HTMLElement>} = {};
   private buttons: {[id: string]: JQuery<HTMLElement>} = {};
+  private transient = new Set<string>();
 
   constructor(tabs: TabDef[]) {
     this.nav = $('<nav class="sidebar-tabs" role="tablist" aria-label="Settings">');
     this.panels = $('<div class="sidebar-panels">');
     for (const tab of tabs) {
+      if (tab.remember === false) this.transient.add(tab.id);
       const button = $(`<button type="button" role="tab" class="sidebar-tab" id="tab-${tab.id}" aria-controls="panel-${tab.id}">`)
         .append($('<span class="sidebar-tab__icon" aria-hidden="true">').text(tab.icon))
         .append($('<span class="sidebar-tab__label">').text(tab.label))
@@ -90,7 +93,7 @@ export class Tabs {
       this.buttons[key].toggleClass('is-active', active).attr('aria-selected', active ? 'true' : 'false').attr('tabindex', active ? '0' : '-1');
     }
     this.panels.scrollTop(0);
-    pref.set('tab', id);
+    if (!this.transient.has(id)) pref.set('tab', id);
     this.onChange?.(id);
   }
 
